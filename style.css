@@ -4,6 +4,7 @@
 :root {
   --bg: #000;
   --fg: #fff;
+  --paper: #f5f5f7;   /* blanc Apple : fond des sections claires */
   --muted: #b3b9ba;
   --soft: #dcdcdc;
   --line: #303030;
@@ -118,12 +119,12 @@ img { display: block; max-width: 100%; }
   z-index: -1;
   pointer-events: none;
   background: linear-gradient(to bottom,
-    #fff 0,
-    rgba(255,255,255,.95) 30px,
-    rgba(255,255,255,.75) 62px,
-    rgba(255,255,255,.45) 95px,
-    rgba(255,255,255,.18) 130px,
-    rgba(255,255,255,0) 170px);
+    var(--paper) 0,
+    rgba(245,245,247,.95) 30px,
+    rgba(245,245,247,.75) 62px,
+    rgba(245,245,247,.45) 95px,
+    rgba(245,245,247,.18) 130px,
+    rgba(245,245,247,0) 170px);
 }
 
 .hero__head {
@@ -285,7 +286,7 @@ img { display: block; max-width: 100%; }
   --line: #e4e4e4;
   --ring-a: #2f6bff;   /* bleu */
   --ring-b: #14b88a;   /* vert */
-  background: #fff;
+  background: var(--paper);
   color: var(--fg);
   padding-top: 0;
   padding-bottom: clamp(64px, 8vw, 120px);
@@ -298,7 +299,7 @@ img { display: block; max-width: 100%; }
   --muted: #6e6e6e;
   --line: #e4e4e4;
   /* papier quadrillé : fond blanc, grille bleu clair de 20px */
-  background-color: #fff;
+  background-color: var(--paper);
   background-image:
     linear-gradient(rgba(70,130,200,.09) 1px, transparent 1px),
     linear-gradient(90deg, rgba(70,130,200,.09) 1px, transparent 1px);
@@ -925,7 +926,7 @@ img { display: block; max-width: 100%; }
 
 /* ---------- Fin : « Still curious. » sur fond blanc ---------- */
 .section--end {
-  background: #fff;
+  background: var(--paper);
   color: #0b0b0b;
   /* grande page blanche : « il reste beaucoup à écrire ensemble » */
   min-height: 100vh;
@@ -950,7 +951,7 @@ img { display: block; max-width: 100%; }
 .end__cta {
   margin-block: auto; /* centré dans tout le blanc restant */
   --fg: #0b0b0b;
-  --bg: #fff;
+  --bg: var(--paper);
   padding: 16px 28px;
   font-size: 14px;
   letter-spacing: .04em;
@@ -1093,7 +1094,7 @@ html.show-quick .quick {
   inset: 0;
   z-index: 1000;
   padding: 24px var(--gutter);
-  background: #fff;
+  background: var(--paper);
   color: #0b0b0b;
   overflow-y: auto;
   animation: fade .4s ease;
@@ -1119,7 +1120,7 @@ html.show-intro .intro {
 /* boutons sur fond blanc */
 .intro .btn, .quick .btn { border-color: #0b0b0b; }
 .intro .btn:not(.btn--ghost), .quick .btn:not(.btn--ghost) { background: #0b0b0b; color: #fff; }
-.intro .btn:not(.btn--ghost):hover, .quick .btn:not(.btn--ghost):hover { background: #fff; color: #0b0b0b; }
+.intro .btn:not(.btn--ghost):hover, .quick .btn:not(.btn--ghost):hover { background: var(--paper); color: #0b0b0b; }
 .intro .btn--ghost, .quick .btn--ghost { color: #0b0b0b; background: transparent; }
 .intro .btn--ghost:hover, .quick .btn--ghost:hover { background: #0b0b0b; color: #fff; }
 
@@ -1150,4 +1151,4 @@ html.show-quick .quick { place-items: center; align-content: center; gap: 40px; 
   padding: 8px 14px; cursor: pointer; text-align: center;
   transition: background .2s, color .2s;
 }
-.quick__more:hover { background: #fff; color: #0b0b0b; }
+.quick__more:hover { background: var(--paper); color: #0b0b0b; }
