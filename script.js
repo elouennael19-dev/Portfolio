@@ -266,8 +266,24 @@ document.querySelectorAll(".reveal").forEach((el) => observer.observe(el));
     info.hidden = !btn.dataset.text;
     modal.classList.toggle("vmodal--local", local);
     modal.classList.toggle("vmodal--info", !!btn.dataset.text);
-    info.querySelector(".vmodal__caption").textContent = btn.dataset.caption || "";
-    info.querySelector(".vmodal__text").textContent = btn.dataset.text || "";
+    // data-caption : « titre\nlieu / date »
+    const [title, ...meta] = (btn.dataset.caption || "").split("\n");
+    info.querySelector(".vmodal__title").textContent = title;
+    info.querySelector(".vmodal__meta").textContent = meta.join(" ");
+    // un chiffre clé par ligne de data-text : « chiffre|légende » (façon pages produit Apple)
+    info.querySelector(".vmodal__text").replaceChildren(...(btn.dataset.text || "").split("\n").filter(Boolean).map((line) => {
+      const [value, label] = line.split("|");
+      const li = document.createElement("li");
+      const strong = document.createElement("strong");
+      strong.textContent = value;
+      li.append(strong);
+      if (label) {
+        const span = document.createElement("span");
+        span.textContent = label;
+        li.append(span);
+      }
+      return li;
+    }));
     modal.showModal();
   }));
   const close = () => modal.close();

@@ -831,20 +831,36 @@ img { display: block; max-width: 100%; }
 .vmodal--info .vmodal__info { flex: 0 0 var(--p); overflow: auto; }
 .vmodal__info {
   display: flex; flex-direction: column;
-  padding: 28px 30px; background: #000; border-left: 1px solid #1f1f1f; border-radius: 0 10px 10px 0;
-  color: #a1a1a6; font-size: 14px; line-height: 1.6;
+  padding: 24px 26px; background: #000; border-left: 1px solid #1f1f1f; border-radius: 0 10px 10px 0;
+  color: var(--muted); font-family: var(--font-mono); font-size: 13px; line-height: 1.7;
 }
 .vmodal__info[hidden] { display: none; }
-/* centrage vertical « sûr » : si le texte déborde (téléphone en paysage), il défile au lieu d'être coupé en haut */
-.vmodal__caption { margin-top: auto; }
-.vmodal__text { margin-bottom: auto; }
-.vmodal__caption { color: #fff; font-size: 12px; letter-spacing: .06em; margin-bottom: 14px; }
+/* contenu calé en haut, aligné sur le haut de la vidéo (pas de vide au-dessus du titre) ; s'il déborde, il défile */
+/* même style que les tuiles : titre mono sur deux lignes (\n dans data-caption), puis texte mono gris */
+/* hiérarchie comme les fenêtres projet (.pmodal__title) : grand titre Inter gras > chiffres > légendes */
+.vmodal__caption { padding-bottom: 16px; margin-bottom: 20px; border-bottom: 1px solid var(--line); }
+.vmodal__title { color: var(--fg); font-size: clamp(26px, 7cqh, 38px); font-weight: 700; letter-spacing: -0.02em; line-height: 1.1; }
+.vmodal__meta { margin-top: 8px; color: var(--muted); font-size: 12px; }
+/* chiffres clés façon Apple : grand chiffre + petite légende, espacement régulier, calé en haut.
+   Les tailles suivent la hauteur du panneau (cqh) pour remplir sans étirer les écarts. */
+.vmodal--info .vmodal__info { container-type: size; }
+.vmodal__text { display: flex; flex-direction: column; gap: clamp(16px, 5cqh, 32px); }
+.vmodal__text li { display: flex; flex-direction: column; gap: 4px; }
+.vmodal__text strong {
+  font-family: var(--font-sans); font-weight: 600; color: var(--fg);
+  font-size: clamp(18px, 4.5cqh, 26px); line-height: 1.1; letter-spacing: -0.01em;
+}
+.vmodal__text span { font-size: clamp(12px, 2.6cqh, 15px); line-height: 1.5; }
 /* mobile : texte sous la vidéo */
 @media (max-width: 800px) {
   .vmodal--info { height: auto; width: calc(100vw - 32px); }
   .vmodal--info[open] { flex-direction: column; }
   .vmodal--info video { flex: none; width: 100%; height: auto; aspect-ratio: 16 / 9; }
-  .vmodal--info .vmodal__info { flex: none; }
+  .vmodal--info .vmodal__info { flex: none; container-type: normal; }
+  .vmodal__text { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  .vmodal__title { font-size: 24px; }
+  .vmodal__text strong { font-size: 20px; }
+  .vmodal__text span { font-size: 12px; }
   .vmodal--info video { border-radius: 10px 10px 0 0; }
   .vmodal__info { padding: 18px 20px; border-left: 0; border-top: 1px solid #1f1f1f; border-radius: 0 0 10px 10px; }
 }
