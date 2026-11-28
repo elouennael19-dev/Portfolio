@@ -47,7 +47,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;900&family=Roboto+Mono:wght@400;500&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style.css?v=159">
+  <link rel="stylesheet" href="style.css?v=165">
   <script>
     // Écran d'accueil : seulement à la première visite (ou via #30s)
     (function () {
@@ -465,7 +465,17 @@
           <a class="tile__link tile__link--blink mono" href="https://fr.linkedin.com/company/nael-creation" target="_blank" rel="noopener">[ see the work ]</a>
         </article>
         <article class="tile">
-          <div class="tile__media tile__media--photo"><img src="assets/img/notion-talk.jpg" alt="Elouen giving a Notion talk to engineering students at ISEN Brest" width="960" height="1200" loading="lazy"><span class="vthumb__label mono">[ TALK / 30 PEOPLE / 2025 ]</span></div>
+          <div class="tile__media tile__media--video">
+            <div class="vthumb vthumb--still">
+              <img src="assets/img/notion-talk.jpg" alt="Elouen giving a Notion talk to engineering students at ISEN Brest" width="960" height="1200" loading="lazy" style="object-position: 50% 72%">
+              <span class="vthumb__label mono">[ TALK / 30 PEOPLE / 2025 ]</span>
+            </div>
+            <button class="vthumb" data-video="assets/video/notion.mp4" data-caption="NOTION WORKSHOP / ISEN BREST / NOV 2026" data-text="An evening workshop I designed and hosted for about 20 engineering students. After the basics and two systems I actually use (a small brand's sales tracker and my AI-powered internship search), everyone set up their free Notion Plus workspace. It ended with a 40-minute team hackathon: build a system to find the right student or alumni to contact, judged remotely by Notion campus leaders across France." aria-label="Play the Notion workshop video">
+              <img src="assets/img/video-notion.jpg?v=3" alt="" width="1200" height="675" loading="lazy">
+              <span class="vthumb__label mono">[ NOTION WORKSHOP ]</span>
+              <span class="vthumb__play" aria-hidden="true">▶&#xFE0E;</span>
+            </button>
+          </div>
           <p class="tile__caption mono">NOTION CAMPUS LEADER<br>ISEN BREST / 2026</p>
           <p class="tile__text">Helping students get the most out of Notion: talks, workshops and events, plus videos and templates.</p>
           <p class="statement-aside mono">Plus a part‑time job:<br>finding an internship.</p>
@@ -485,6 +495,11 @@
     <dialog class="vmodal" aria-label="Video">
       <button class="vmodal__close" aria-label="Close">✕</button>
       <iframe title="Video" allowfullscreen></iframe>
+      <video controls playsinline preload="none" hidden></video>
+      <div class="vmodal__info" hidden>
+        <p class="vmodal__caption mono"></p>
+        <p class="vmodal__text"></p>
+      </div>
     </dialog>
     <!-- ============ FIN ============ -->
     <section id="contact" class="section section--end">
@@ -525,6 +540,6 @@
   <script src="https://cdn.jsdelivr.net/npm/d3@7.9.0/dist/d3.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/topojson-client@3.1.0/dist/topojson-client.min.js"></script>
   <div class="tcursor is-hidden" aria-hidden="true"><span class="tcursor__block"></span><span class="tcursor__cmd mono"></span></div>
-  <script src="script.js?v=120"></script>
+  <script src="script.js?v=121"></script>
 </body>
 </html>

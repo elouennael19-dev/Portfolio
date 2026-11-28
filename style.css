@@ -798,6 +798,10 @@ img { display: block; max-width: 100%; }
 }
 .vthumb:hover .vthumb__play { transform: scale(1.15); opacity: 1; }
 .vthumb:focus-visible { outline: 2px solid #fff; outline-offset: -4px; }
+/* bande photo sans vidéo (tuile Notion) : pas de clic, pas de bouton lecture */
+.vthumb--still { cursor: default; }
+.vthumb--still::after { background: linear-gradient(to top, rgba(0,0,0,.65), transparent 40%); }
+.vthumb--still:hover::after { background: linear-gradient(to top, rgba(0,0,0,.65), transparent 40%); }
 
 /* fenêtre vidéo (même fond flou que les projets) */
 .vmodal {
@@ -809,6 +813,41 @@ img { display: block; max-width: 100%; }
 .vmodal::backdrop { background: rgba(15,15,15,.35); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); }
 .vmodal[open] { animation: pop .35s cubic-bezier(.2,.8,.2,1); }
 .vmodal iframe { width: 100%; height: 100%; border: 0; border-radius: 10px; background: #fff; }
+.vmodal video { display: block; width: 100%; aspect-ratio: 16 / 9; border-radius: 10px; background: #000; object-fit: contain; }
+.vmodal [hidden] { display: none; }
+/* vidéo hébergée sur le site : la modale prend juste la hauteur de la vidéo */
+.vmodal--local { height: auto; }
+/* avec un texte : la vidéo comme avant, et un rectangle noir collé à sa droite (coins arrondis à droite).
+   Tailles calculées : --p = largeur du rectangle, --w = largeur totale (bornée pour laisser la croix visible en haut),
+   hauteur = largeur de la vidéo × 9/16 → le noir fait exactement la hauteur de la vidéo */
+.vmodal--info {
+  --p: clamp(260px, 26vw, 340px);
+  --w: min(1240px, calc(100vw - 32px), calc((100svh - 160px) * 16 / 9 + var(--p)));
+  width: var(--w); height: calc((var(--w) - var(--p)) * 9 / 16);
+  background: transparent;
+}
+.vmodal--info[open] { display: flex; }
+.vmodal--info video { flex: 1 1 0; min-width: 0; height: 100%; aspect-ratio: auto; border-radius: 10px 0 0 10px; }
+.vmodal--info .vmodal__info { flex: 0 0 var(--p); overflow: auto; }
+.vmodal__info {
+  display: flex; flex-direction: column;
+  padding: 28px 30px; background: #000; border-left: 1px solid #1f1f1f; border-radius: 0 10px 10px 0;
+  color: #a1a1a6; font-size: 14px; line-height: 1.6;
+}
+.vmodal__info[hidden] { display: none; }
+/* centrage vertical « sûr » : si le texte déborde (téléphone en paysage), il défile au lieu d'être coupé en haut */
+.vmodal__caption { margin-top: auto; }
+.vmodal__text { margin-bottom: auto; }
+.vmodal__caption { color: #fff; font-size: 12px; letter-spacing: .06em; margin-bottom: 14px; }
+/* mobile : texte sous la vidéo */
+@media (max-width: 800px) {
+  .vmodal--info { height: auto; width: calc(100vw - 32px); }
+  .vmodal--info[open] { flex-direction: column; }
+  .vmodal--info video { flex: none; width: 100%; height: auto; aspect-ratio: 16 / 9; }
+  .vmodal--info .vmodal__info { flex: none; }
+  .vmodal--info video { border-radius: 10px 10px 0 0; }
+  .vmodal__info { padding: 18px 20px; border-left: 0; border-top: 1px solid #1f1f1f; border-radius: 0 0 10px 10px; }
+}
 .vmodal__close {
   position: absolute; top: -40px; right: 0;
   font: inherit; font-size: 18px; color: #fff; background: none; border: 0; cursor: pointer;

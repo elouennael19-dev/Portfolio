@@ -253,15 +253,28 @@ document.querySelectorAll(".reveal").forEach((el) => observer.observe(el));
   const modal = document.querySelector(".vmodal");
   if (!modal) return;
   const frame = modal.querySelector("iframe");
-  document.querySelectorAll(".vthumb").forEach((btn) => btn.addEventListener("click", () => {
-    frame.src = btn.dataset.video;
+  const video = modal.querySelector("video");
+  const info = modal.querySelector(".vmodal__info");
+  document.querySelectorAll("button.vthumb").forEach((btn) => btn.addEventListener("click", () => {
+    // fichier vidéo hébergé sur le site → lecteur natif, sinon → iframe (LinkedIn)
+    const local = /\.mp4$/.test(btn.dataset.video);
+    frame.hidden = local;
+    video.hidden = !local;
+    if (local) { video.src = btn.dataset.video; video.play(); }
+    else frame.src = btn.dataset.video;
+    // petit texte sous la vidéo, si la vignette en fournit un
+    info.hidden = !btn.dataset.text;
+    modal.classList.toggle("vmodal--local", local);
+    modal.classList.toggle("vmodal--info", !!btn.dataset.text);
+    info.querySelector(".vmodal__caption").textContent = btn.dataset.caption || "";
+    info.querySelector(".vmodal__text").textContent = btn.dataset.text || "";
     modal.showModal();
   }));
   const close = () => modal.close();
   modal.querySelector(".vmodal__close").addEventListener("click", close);
   modal.addEventListener("click", (e) => { if (e.target === modal) close(); });
   // on vide l'iframe à la fermeture pour couper le son
-  modal.addEventListener("close", () => { frame.src = "about:blank"; });
+  modal.addEventListener("close", () => { frame.src = "about:blank"; video.pause(); video.removeAttribute("src"); video.load(); });
 })();
 
 // Curseur de terminal : bloc clignotant + commande au survol des éléments cliquables
@@ -274,7 +287,7 @@ document.querySelectorAll(".reveal").forEach((el) => observer.observe(el));
 
   // commande affichée selon l'élément survolé (le premier qui correspond gagne)
   const rules = [
-    [".vthumb", () => "> play"],
+    ["button.vthumb", () => "> play"],
     [".ticket, .gcard", () => "> open"],
     [".notion__views button", () => "> view"],
     ["#globe", () => "> drag"],
