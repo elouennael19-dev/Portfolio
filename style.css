@@ -17,6 +17,8 @@
   --container: 1200px;
   --gutter: max(clamp(16px, 4vw, 48px), calc((100vw - var(--container)) / 2));
   --section-gap: clamp(96px, 14vw, 200px);
+  /* rythme vertical unique (guide Apple : même marge haut/bas sur chaque section, ~80px) */
+  --rhythm: clamp(64px, 7vw, 96px);
 }
 
 /* =========================================================
@@ -265,16 +267,16 @@ img { display: block; max-width: 100%; }
 .label {
   display: block;
   color: var(--muted);
-  margin-bottom: 24px;
+  margin-bottom: 16px;
 }
 
 .statement {
-  font-weight: 500;
+  font-weight: 600;
   font-size: clamp(28px, 5vw, 64px);
   line-height: 1.05;
   letter-spacing: -0.03em;
   max-width: 18ch;
-  margin-bottom: clamp(48px, 7vw, 96px);
+  margin-bottom: 48px;
 }
 
 /* ---------- About : section claire ---------- */
@@ -289,7 +291,7 @@ img { display: block; max-width: 100%; }
   background: var(--paper);
   color: var(--fg);
   padding-top: 0;
-  padding-bottom: clamp(64px, 8vw, 120px);
+  padding-bottom: var(--rhythm);
 }
 
 /* ---------- Projects : section claire, même thème que About ---------- */
@@ -305,16 +307,15 @@ img { display: block; max-width: 100%; }
     linear-gradient(90deg, rgba(70,130,200,.09) 1px, transparent 1px);
   background-size: 20px 20px;
   color: var(--fg);
-  padding-top: clamp(40px, 4vw, 56px);
-  padding-bottom: clamp(56px, 6vw, 88px);
+  padding-top: var(--rhythm);
+  padding-bottom: var(--rhythm);
 }
-.section--projects > .label { margin-bottom: 10px; }
 .section--projects .list:hover a.row:not(:hover) { color: #b5b5b5; }
 /* noir sur blanc paraît plus fin que blanc sur noir : on compense pour égaler « My toolbox » */
-.section--projects .statement { font-weight: 600; margin-bottom: clamp(16px, 2vw, 24px); }
+
 
 .about__intro {
-  padding: clamp(72px, 8vw, 120px) 0 0;
+  padding: var(--rhythm) 0 0;
   display: grid;
   grid-template-columns: 1.1fr 0.9fr;
   align-items: center;
@@ -374,8 +375,8 @@ img { display: block; max-width: 100%; }
   display: grid;
   grid-template-columns: 1fr 1fr;
   align-items: center;
-  gap: clamp(32px, 6vw, 96px);
-  margin-top: clamp(48px, 6vw, 88px);
+  gap: 48px;
+  margin-top: 48px;
 }
 
 .studies__globe { position: relative; }
@@ -449,18 +450,11 @@ img { display: block; max-width: 100%; }
 }
 .study.is-active::before { background: var(--ring-a); }
 .study.is-active .study__detail { display: block; margin-top: 6px; }
-
-/* Barre d'avancement (DataCamp) */
-.progress {
-  display: inline-block;
-  vertical-align: middle;
-  width: 80px; height: 6px;
-  margin: 0 6px 2px;
-  border-radius: 3px;
-  background: var(--line);
-  overflow: hidden;
-}
-.progress span { display: block; height: 100%; background: var(--ring-b); }
+/* cours DataCamp : un sujet par ligne, facile à parcourir */
+.courses { display: block; margin-top: 8px; }
+.courses__row { display: grid; grid-template-columns: 7ch 1fr; gap: 12px; padding: 4px 0; border-top: 1px solid var(--line); }
+.courses__row:last-child { border-bottom: 1px solid var(--line); }
+.courses__topic { color: var(--fg); font-weight: 600; }
 
 /* Nav au-dessus de la section claire */
 
@@ -591,17 +585,111 @@ img { display: block; max-width: 100%; }
   transition: background .15s;
 }
 .ticket:hover { background: #fafaf9; }
+/* contexte du projet (ex. projet d'école) : petit label mono au-dessus du titre, comme les labels du site */
+/* projet d'école : petite toque grise collée au titre (infobulle « School project ») */
+.ticket__school { display: inline-flex; vertical-align: -1px; margin-left: 6px; color: var(--n-muted); opacity: .8; cursor: help; }
+.ticket__school svg { display: block; }
+/* projet phare : badge noir dans le coin haut droit de la carte (un seul sur tout le tableau) */
+.ticket, .gcard { position: relative; }
+.ticket__flag {
+  display: inline-flex; align-items: center; gap: 4px;
+  /* line-height 1 + même marge haut/bas ; à droite on retire l'espacement de la dernière lettre pour un centrage optique */
+  padding: 4px calc(7px - .08em) 4px 7px; border-radius: 4px; line-height: 1;
+  background: #7a1f1f; color: #fff;
+  font-size: 10px; font-weight: 500; letter-spacing: .08em; text-transform: uppercase; white-space: nowrap;
+}
+.ticket__star { font-size: 9px; line-height: 1; transform: translateY(-.5px); }
+.ticket > .ticket__flag, .gcard > .ticket__flag { position: absolute; top: 10px; right: 10px; }
+.gcard > .ticket__flag { top: 14px; right: 14px; }
+.ticket:has(> .ticket__flag) .ticket__title, .gcard:has(> .ticket__flag) .gcard__title { padding-right: 96px; }
+.ticket:has(> .ticket__flag) { box-shadow: rgba(15,15,15,.14) 0 0 0 1px, rgba(15,15,15,.1) 0 3px 8px; }
+/* fiche détaillée : visuels repliés derrière un bouton, puis bande d'écrans à faire défiler vers la droite */
+.pmodal__media { margin-top: 18px; padding-top: 16px; border-top: 1px solid var(--n-line); }
+.pmodal__media[hidden], .pmodal__media [hidden] { display: none; }
+.pmodal__mediabar { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.pmodal__visbtn, .pmodal__nav button {
+  display: inline-flex; align-items: center; gap: 8px; min-height: 30px; padding: 4px 12px;
+  font: 600 13px var(--font-sans, inherit); color: var(--n-text); background: #fff; cursor: pointer;
+  border: 0; border-radius: 6px;
+  box-shadow: inset 0 0 0 1px rgba(55,53,47,.16), 0 1px 2px rgba(15,15,15,.06);
+  transition: background .15s, box-shadow .15s;
+}
+.pmodal__visbtn:hover, .pmodal__nav button:hover { background: #f7f7f5; box-shadow: inset 0 0 0 1px rgba(55,53,47,.28), 0 1px 3px rgba(15,15,15,.08); }
+.pmodal__visbtn:hover .live-arrow { transform: translateX(2px); }
+.pmodal__visbtn[aria-expanded="true"] .live-arrow { transform: rotate(90deg); }
+.pmodal__nav { display: flex; gap: 6px; }
+.pmodal__nav button { width: 30px; padding: 0; justify-content: center; font-weight: 500; }
+.pmodal__scroll {
+  display: flex; gap: 20px; margin-top: 14px; padding: 18px 18px 14px;
+  overflow-x: auto; scroll-snap-type: x mandatory; scroll-padding: 18px;
+  background: #f7f7f5; border-radius: 8px; box-shadow: inset 0 0 0 1px var(--n-line);
+}
+.pmodal__scroll:focus-visible { outline: 2px solid #2383e2; outline-offset: 2px; }
+.shot { flex: none; width: min(210px, 52vw); scroll-snap-align: start; }
+.shot img { display: block; width: 100%; height: auto; }
+.shot figcaption { display: grid; gap: 2px; margin-top: 10px; font-size: 12px; line-height: 1.45; color: var(--n-muted); }
+.shot__n { font-size: 10px; letter-spacing: .08em; }
+.shot strong { font-size: 13px; color: var(--n-text); }
 .ticket__title { font-size: 15px; font-weight: 600; line-height: 1.3; letter-spacing: 0; }
 .ticket__line { font-family: var(--font-mono); font-size: 12px; line-height: 1.6; color: var(--n-muted); }
 .ticket__tags { display: flex; flex-wrap: wrap; gap: 4px; }
-.ticket__links { display: flex; gap: 12px; font-size: 13px; }
-.ticket__link { color: var(--n-text); text-decoration: underline; text-decoration-color: rgba(55,53,47,.4); text-underline-offset: 3px; }
-.ticket__link:hover { text-decoration-color: currentColor; }
-/* lien vers l'app en ligne : clignote doucement pour attirer l'œil */
-.ticket__link--live { animation: live-blink 1.6s ease-in-out infinite; }
-.ticket__link--live:hover { animation: none; }
-@keyframes live-blink { 0%, 100% { color: var(--n-text); } 50% { color: #ff3b30; text-decoration-color: #ff3b30; } }
-@media (prefers-reduced-motion: reduce) { .ticket__link--live { animation: none; } }
+/* liens en pied de carte, comme le bas d'une carte Notion : séparateur fin, une seule ligne,
+   chaque lien a une vraie zone de clic avec le fond gris Notion au survol */
+.ticket__links {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 6px;
+  margin-top: 2px; padding-top: 8px; border-top: 1px solid var(--n-line);
+  font-size: 13px; align-self: stretch;
+}
+.ticket__link {
+  display: inline-flex; align-items: center; gap: 6px; min-height: 28px;
+  padding: 3px 8px; margin-left: -2px; border-radius: 4px;
+  color: var(--n-muted); text-decoration: none; transition: background .15s, color .15s;
+}
+.ticket__link:hover { background: rgba(55,53,47,.08); color: var(--n-text); }
+.ticket__link:focus-visible { outline: 2px solid #2383e2; outline-offset: 1px; }
+/* lien vers un projet en ligne : bouton secondaire de Notion (comme « Share ») — fond blanc, contour fin, ombre légère.
+   Les tags n'ont jamais de contour, donc pas de confusion ; seule touche de couleur : un point vert « en ligne ». */
+.ticket__link--live {
+  margin-left: 0; padding: 3px 10px;
+  background: #fff; color: var(--n-text); font-weight: 600;
+  box-shadow: inset 0 0 0 1px rgba(55,53,47,.16), 0 1px 2px rgba(15,15,15,.06);
+}
+/* point bleu Notion qui pulse ; le contour du bouton s'allume en bleu au même rythme (même durée, même courbe) */
+.ticket__link--live { animation: live-glow 2s ease-in-out infinite; }
+.ticket__link--live::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: #2383e2; animation: live-dot 2s ease-in-out infinite; }
+.ticket__link--live:hover { background: #f7f7f5; color: var(--n-text); }
+@keyframes live-dot {
+  0%, 100% { box-shadow: 0 0 0 2px rgba(35,131,226,.12); }
+  50%      { box-shadow: 0 0 0 4px rgba(35,131,226,.28); }
+}
+@keyframes live-glow {
+  0%, 100% { box-shadow: inset 0 0 0 1px rgba(55,53,47,.16), 0 1px 2px rgba(15,15,15,.06), 0 0 0 0 rgba(35,131,226,0); }
+  50%      { box-shadow: inset 0 0 0 1px rgba(35,131,226,.7), 0 1px 2px rgba(15,15,15,.06), 0 0 8px 1px rgba(35,131,226,.3); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ticket__link--live, .ticket__link--live::before { animation: none; }
+  .ticket__link--live { box-shadow: inset 0 0 0 1px rgba(35,131,226,.5), 0 1px 2px rgba(15,15,15,.06); }
+}
+/* bouton « View the visuals » sur la carte : même bouton secondaire Notion que « Live app », sans le point vert */
+.ticket__link--visuals {
+  margin-left: 0; padding: 3px 10px; font: 600 13px var(--font-sans); cursor: pointer; border: 0;
+  background: #fff; color: var(--n-text);
+  box-shadow: inset 0 0 0 1px rgba(55,53,47,.16), 0 1px 2px rgba(15,15,15,.06);
+}
+/* même point bleu pulsé + contour qui s'allume que « Live app » */
+.ticket__link--visuals { animation: live-glow 2s ease-in-out infinite; }
+.ticket__link--visuals::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: #2383e2; animation: live-dot 2s ease-in-out infinite; }
+.ticket__link--visuals:hover { background: #f7f7f5; color: var(--n-text); }
+@media (prefers-reduced-motion: reduce) {
+  .ticket__link--visuals, .ticket__link--visuals::before { animation: none; }
+  .ticket__link--visuals { box-shadow: inset 0 0 0 1px rgba(35,131,226,.5), 0 1px 2px rgba(15,15,15,.06); }
+}
+.ticket__link--visuals:hover .live-arrow { transform: translateX(2px); }
+/* lien « Video » d'une carte : bouton qui ouvre la vidéo sur place, même look que les liens gris */
+.ticket__link--video { border: 0; background: none; font: inherit; font-size: 13px; cursor: pointer; }
+.live-arrow { transition: transform .2s; }
+.ticket__link--live:hover .live-arrow { transform: translateX(2px); }
+@media (prefers-reduced-motion: reduce) { .live-arrow { transition: none; } }
 .ticket__inline { color: var(--n-text); text-decoration: underline; text-decoration-color: #2383e2; text-decoration-thickness: 1.5px; text-underline-offset: 3px; }
 .ticket__inline:hover { color: #2383e2; }
 .ticket__meta { display: flex; justify-content: space-between; align-items: center; font-size: 12px; color: var(--n-muted); }
@@ -629,7 +717,23 @@ img { display: block; max-width: 100%; }
   backdrop-filter: blur(10px);
   -webkit-backdrop-filter: blur(10px);
 }
-.pmodal[open] .pmodal__card { animation: pop .35s cubic-bezier(.2,.8,.2,1); }
+.pmodal[open] .pmodal__card, .pmodal[open] .pmodal__side { animation: pop .35s cubic-bezier(.2,.8,.2,1); }
+/* fiche avec vidéo : la fiche à gauche, la vidéo (post LinkedIn) à droite, même hauteur */
+.pmodal--video { width: min(1100px, calc(100vw - 32px)); }
+.pmodal--video[open] { display: flex; gap: 14px; align-items: stretch; }
+.pmodal--video .pmodal__card { flex: 1 1 0; min-width: 0; }
+.pmodal__side {
+  flex: 0 0 min(400px, 42%); min-height: min(620px, calc(100svh - 48px));
+  background: #000; border-radius: 10px; overflow: hidden;
+  box-shadow: rgba(15,15,15,.1) 0 5px 10px, rgba(15,15,15,.2) 0 15px 40px;
+}
+.pmodal__side[hidden] { display: none; }
+.pmodal__side iframe { display: block; width: 100%; height: 100%; border: 0; }
+@media (max-width: 860px) {
+  .pmodal--video[open] { flex-direction: column; overflow-y: auto; max-height: calc(100svh - 32px); }
+  .pmodal--video .pmodal__card { flex: none; max-height: none; overflow: visible; }
+  .pmodal__side { flex: none; min-height: 0; height: 70svh; }
+}
 .pmodal[open]::backdrop { animation: fade .3s ease; }
 @keyframes pop { from { opacity: 0; transform: translateY(12px) scale(.94); } }
 @keyframes fade { from { opacity: 0; } }
@@ -727,7 +831,7 @@ img { display: block; max-width: 100%; }
 .tiles {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
-  gap: 16px;
+  gap: 24px;
 }
 
 .tile__media {
@@ -752,14 +856,14 @@ img { display: block; max-width: 100%; }
 .tile__media--video { display: flex; flex-direction: column; justify-content: center; gap: 12px; background: transparent; border: 0; }
 /* Outside school : même rythme vertical que Skills et Projects */
 #outside {
-  padding-top: clamp(32px, 3.5vw, 48px);
-  padding-bottom: clamp(56px, 6vw, 88px);
+  padding-top: var(--rhythm);
+  padding-bottom: var(--rhythm);
   /* photo de surfeurs au line-up + voile noir pour garder le texte lisible, fondu vers le noir en bas */
   background:
-    linear-gradient(to bottom, rgba(0,0,0,.7) 0%, rgba(0,0,0,.78) 70%, var(--bg) 100%),
-    url("assets/img/outside-surf.jpg") center / cover no-repeat;
+    linear-gradient(to bottom, rgba(0,0,0,.84) 0%, rgba(0,0,0,.88) 70%, var(--bg) 100%),
+    url("assets/img/outside-surf-grain.webp?v=3") center / cover no-repeat;
 }
-#outside .statement { margin-bottom: clamp(28px, 3.5vw, 48px); max-width: none; }
+#outside .statement { max-width: none; }
 /* petit aparté en gris foncé, à côté du titre */
 .statement-aside { color: #262626; font-size: 12px; line-height: 1.5; text-transform: none; text-align: right; }
 /* aparté sous le texte de la tuile Notion campus leader */
@@ -786,6 +890,8 @@ img { display: block; max-width: 100%; }
 .vthumb img { width: 100%; height: 100%; object-fit: cover; filter: none; transition: transform .6s ease; }
 .vthumb::after { content: ""; position: absolute; inset: 0; background: rgba(0,0,0,.5); transition: background .3s; }
 .vthumb:hover::after { background: rgba(0,0,0,.3); }
+.vthumb--dark::after { background: rgba(0,0,0,.68); }
+.vthumb--dark:hover::after { background: rgba(0,0,0,.45); }
 .vthumb:hover img { transform: scale(1.04); }
 .vthumb__label {
   position: absolute; left: 16px; bottom: 14px; z-index: 1;
@@ -798,8 +904,7 @@ img { display: block; max-width: 100%; }
 }
 .vthumb:hover .vthumb__play { transform: scale(1.15); opacity: 1; }
 .vthumb:focus-visible { outline: 2px solid #fff; outline-offset: -4px; }
-/* bande photo sans vidéo (tuile Notion) : pas de clic, pas de bouton lecture */
-.vthumb--still { cursor: default; }
+/* photo du talk Notion : dégradé en bas au lieu du voile, clic = photo en grand + détails */
 .vthumb--still::after { background: linear-gradient(to top, rgba(0,0,0,.65), transparent 40%); }
 .vthumb--still:hover::after { background: linear-gradient(to top, rgba(0,0,0,.65), transparent 40%); }
 
@@ -829,6 +934,10 @@ img { display: block; max-width: 100%; }
 .vmodal--info[open] { display: flex; }
 .vmodal--info video { flex: 1 1 0; min-width: 0; height: 100%; aspect-ratio: auto; border-radius: 10px 0 0 10px; }
 .vmodal--info .vmodal__info { flex: 0 0 var(--p); overflow: auto; }
+/* photo (portrait 4:5) : la fenêtre prend la hauteur de l'écran, la photo sa largeur naturelle */
+.vmodal--photo { width: fit-content; max-width: calc(100vw - 32px); height: min(80svh, 720px); }
+.vmodal__img { display: block; height: 100%; width: auto; aspect-ratio: 4 / 5; object-fit: cover; border-radius: 10px 0 0 10px; }
+.vmodal--photo .vmodal__info { width: var(--p); }
 .vmodal__info {
   display: flex; flex-direction: column;
   padding: 24px 26px; background: #000; border-left: 1px solid #1f1f1f; border-radius: 0 10px 10px 0;
@@ -862,6 +971,9 @@ img { display: block; max-width: 100%; }
   .vmodal__text strong { font-size: 20px; }
   .vmodal__text span { font-size: 12px; }
   .vmodal--info video { border-radius: 10px 10px 0 0; }
+  .vmodal--photo { height: auto; width: calc(100vw - 32px); }
+  .vmodal__img { width: 100%; height: auto; max-height: 55svh; border-radius: 10px 10px 0 0; }
+  .vmodal--photo .vmodal__info { width: auto; }
   .vmodal__info { padding: 18px 20px; border-left: 0; border-top: 1px solid #1f1f1f; border-radius: 0 0 10px 10px; }
 }
 .vmodal__close {
@@ -916,8 +1028,8 @@ img { display: block; max-width: 100%; }
   isolation: isolate;
   overflow: hidden;
   /* même marge en haut et en bas : le contenu est centré sur la hauteur */
-  padding-top: clamp(56px, 6vw, 88px);
-  padding-bottom: clamp(56px, 6vw, 88px);
+  padding-top: var(--rhythm);
+  padding-bottom: var(--rhythm);
 }
 .skills__bg {
   position: absolute;
@@ -976,8 +1088,17 @@ img { display: block; max-width: 100%; }
 
 @media (prefers-reduced-motion: reduce) { .wave { animation: none; } }
 
-.section--skills .label { margin-bottom: clamp(28px, 3vw, 40px); }
-.section--skills .cols--3 { gap: clamp(40px, 4vw, 56px) clamp(32px, 4vw, 56px); }
+/* photo de vague en fond, sous un voile noir (remplace les vagues de lumière orange et la trame) */
+.skills__bg {
+  background:
+    linear-gradient(rgba(0,0,0,.72), rgba(0,0,0,.72)),
+    #0d0d0d url("assets/img/skills-wave-grain.webp?v=2") center 60% / cover no-repeat;
+}
+.section--skills .wave, .skills__bg::before { display: none; }
+.skills__bg::after { opacity: 0; }
+
+/* moins de vide : écart réduit entre les deux rangées */
+.section--skills .cols--3 { gap: 32px 48px; }
 
 /* ---------- Fin : « Still curious. » sur fond blanc ---------- */
 .section--end {
@@ -995,7 +1116,7 @@ img { display: block; max-width: 100%; }
 }
 /* titre en haut à gauche avec son label [CONTACT], le bouton reste centré plus bas */
 .end__head { align-self: flex-start; text-align: left; }
-.end__head .label { margin-bottom: 10px; }
+.end__head .label { margin-bottom: 16px; }
 .end__line {
   font-weight: 600;
   font-size: clamp(28px, 5vw, 64px);
@@ -1207,3 +1328,6 @@ html.show-quick .quick { place-items: center; align-content: center; gap: 40px; 
   transition: background .2s, color .2s;
 }
 .quick__more:hover { background: var(--paper); color: #0b0b0b; }
+/* galerie toujours dépliée dans la fiche : plus besoin de la barre bouton + flèches */
+.pmodal__mediabar { display: none; }
+.pmodal__media .pmodal__scroll { margin-top: 0; }

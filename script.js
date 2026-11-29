@@ -175,7 +175,10 @@ document.querySelectorAll(".reveal").forEach((el) => observer.observe(el));
     render();
   });
 
-  d3.json("https://cdn.jsdelivr.net/npm/world-atlas@2.0.2/countries-110m.json").then((world) => {
+  // carte du monde servie par le site (plus de dépendance au CDN) ; repli sur le CDN si le fichier local manque
+  d3.json("assets/data/countries-110m.json")
+    .catch(() => d3.json("https://cdn.jsdelivr.net/npm/world-atlas@2.0.2/countries-110m.json"))
+    .then((world) => {
     const features = topojson.feature(world, world.objects.countries).features;
     land.selectAll("path")
       .data(features)
@@ -211,34 +214,74 @@ document.querySelectorAll(".reveal").forEach((el) => observer.observe(el));
   if (!modal) return;
   const slot = (n) => modal.querySelector(`[data-slot="${n}"]`);
   const cards = [...document.querySelectorAll(".ticket")];
+  const side = modal.querySelector(".pmodal__side");
+  const sideFrame = side.querySelector("iframe");
+  const media = slot("media");
+  const scroller = media.querySelector(".pmodal__scroll");
+  const visBtn = media.querySelector(".pmodal__visbtn");
+  const nav = media.querySelector(".pmodal__nav");
+  function toggleVisuals(show, reveal = true) {
+    scroller.hidden = !show;
+    nav.hidden = !show;
+    visBtn.setAttribute("aria-expanded", show);
+    visBtn.querySelector("[data-label]").textContent = show ? "Hide the visuals" : "View the visuals";
+    if (show) scroller.scrollLeft = 0;
+    if (show && reveal) { scroller.scrollIntoView({ behavior: "smooth", block: "nearest" }); }
+  }
+  visBtn.addEventListener("click", () => toggleVisuals(scroller.hidden));
+  // flèches : défile d'environ deux écrans
+  nav.addEventListener("click", (e) => {
+    const b = e.target.closest("button[data-dir]");
+    if (b) scroller.scrollBy({ left: b.dataset.dir * scroller.clientWidth * 0.8, behavior: "smooth" });
+  });
 
-  function open(card) {
+  function open(card, showVisuals = false) {
     const col = card.closest(".kanban__col");
     slot("id").textContent = card.dataset.id;
-    slot("title").textContent = card.querySelector(".ticket__title").textContent;
+    slot("title").textContent = card.querySelector(".ticket__title").firstChild.textContent.trim();
     slot("status").innerHTML = col.querySelector(".status").outerHTML;
+    // contexte (ex. « School project ») : une propriété à part, pas un tag technique
+    const kicker = card.querySelector(".ticket__school");
+    const flag = card.querySelector(".ticket__flag");
+    slot("context-row").hidden = !kicker && !flag;
+    slot("context").innerHTML = flag ? flag.outerHTML : "";
+    if (kicker) slot("context").append(kicker.title);
     slot("tags").innerHTML = card.querySelector(".ticket__tags").outerHTML;
-    const links = card.querySelector(".ticket__links");
-    slot("links-row").hidden = !links;
-    slot("links").innerHTML = links ? links.innerHTML : "";
+    // liens de la carte, sans le bouton « View the visuals » (la fiche a le sien, plus bas)
+    const links = [...card.querySelectorAll(".ticket__links > :not([data-open-visuals])")];
+    slot("links-row").hidden = !links.length;
+    slot("links").innerHTML = links.map((l) => l.outerHTML).join("");
     const detail = card.querySelector(".ticket__detail").cloneNode(true);
     detail.hidden = false;
     slot("detail").replaceChildren(...detail.children);
+    // visuels du projet (ex. écrans SeaBass) : rangés dans un <template>, donc invisibles sur le tableau ;
+    // dans la fiche, repliés derrière un bouton « View the visuals »
+    const visuals = card.querySelector(".ticket__visuals");
+    media.hidden = !visuals;
+    scroller.replaceChildren(...(visuals ? [visuals.content.cloneNode(true)] : []));
+    // visuels dépliés d'office ; on ne défile jusqu'à eux que si on vient du bouton « View the visuals »
+    toggleVisuals(!!visuals, false);
+    // vidéo du projet (data-embed, ex. post LinkedIn) : affichée à droite de la fiche
+    const embed = card.dataset.embed;
+    modal.classList.toggle("pmodal--video", !!embed);
+    side.hidden = !embed;
+    sideFrame.src = embed || "about:blank";
     modal.showModal();
+    if (showVisuals && visuals) scroller.scrollIntoView({ behavior: "smooth", block: "nearest" });
   }
 
   cards.forEach((card) => {
-    card.addEventListener("click", (e) => { if (!e.target.closest("a")) open(card); });
-    card.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); open(card); } });
+    card.addEventListener("click", (e) => { if (!e.target.closest("a, [data-video]")) open(card, !!e.target.closest("[data-open-visuals]")); });
+    card.addEventListener("keydown", (e) => { if (e.target === card && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); open(card); } });
   });
   // cartes de la galerie : ouvrent la fiche du même projet
   document.querySelectorAll(".gcard").forEach((g) => {
-    const go = () => {
-      const card = cards.find((c) => c.querySelector(".ticket__title").textContent === g.dataset.project);
-      if (card) open(card);
+    const go = (showVisuals) => {
+      const card = cards.find((c) => c.querySelector(".ticket__title").firstChild.textContent.trim() === g.dataset.project);
+      if (card) open(card, showVisuals);
     };
-    g.addEventListener("click", (e) => { if (!e.target.closest("a")) go(); });
-    g.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); go(); } });
+    g.addEventListener("click", (e) => { if (!e.target.closest("a, [data-video]")) go(!!e.target.closest("[data-open-visuals]")); });
+    g.addEventListener("keydown", (e) => { if (e.target === g && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); go(); } });
   });
 
   modal.querySelector(".pmodal__close").addEventListener("click", () => modal.close());
@@ -246,6 +289,8 @@ document.querySelectorAll(".reveal").forEach((el) => observer.observe(el));
   modal.addEventListener("click", (e) => { const a = e.target.closest('a[href^="#"]'); if (a) modal.close(); });
   // clic en dehors de la carte = fermeture
   modal.addEventListener("click", (e) => { if (e.target === modal) modal.close(); });
+  // on vide la vidéo à la fermeture pour couper le son
+  modal.addEventListener("close", () => { sideFrame.src = "about:blank"; });
 })();
 
 // Vidéos NAEL CREATION : clic sur une vignette → vidéo en grand, fond flouté
@@ -254,13 +299,21 @@ document.querySelectorAll(".reveal").forEach((el) => observer.observe(el));
   if (!modal) return;
   const frame = modal.querySelector("iframe");
   const video = modal.querySelector("video");
+  const img = modal.querySelector(".vmodal__img");
   const info = modal.querySelector(".vmodal__info");
-  document.querySelectorAll("button.vthumb").forEach((btn) => btn.addEventListener("click", () => {
-    // fichier vidéo hébergé sur le site → lecteur natif, sinon → iframe (LinkedIn)
-    const local = /\.mp4$/.test(btn.dataset.video);
+  // vignettes vidéo/photo, et tout bouton portant data-video (ex. lien « Video » d'une carte projet)
+  document.addEventListener("click", (e) => {
+    const btn = e.target.closest("button.vthumb, button[data-video]");
+    if (!btn) return;
+    // photo (data-image) → image en grand ; vidéo hébergée sur le site → lecteur natif, sinon → iframe (LinkedIn)
+    const photo = !!btn.dataset.image;
+    const local = photo || /\.mp4$/.test(btn.dataset.video);
     frame.hidden = local;
-    video.hidden = !local;
-    if (local) { video.src = btn.dataset.video; video.play(); }
+    video.hidden = !local || photo;
+    img.hidden = !photo;
+    modal.classList.toggle("vmodal--photo", photo);
+    if (photo) img.src = btn.dataset.image;
+    else if (local) { video.src = btn.dataset.video; video.play(); }
     else frame.src = btn.dataset.video;
     // petit texte sous la vidéo, si la vignette en fournit un
     info.hidden = !btn.dataset.text;
@@ -285,7 +338,7 @@ document.querySelectorAll(".reveal").forEach((el) => observer.observe(el));
       return li;
     }));
     modal.showModal();
-  }));
+  });
   const close = () => modal.close();
   modal.querySelector(".vmodal__close").addEventListener("click", close);
   modal.addEventListener("click", (e) => { if (e.target === modal) close(); });
@@ -303,7 +356,11 @@ document.querySelectorAll(".reveal").forEach((el) => observer.observe(el));
 
   // commande affichée selon l'élément survolé (le premier qui correspond gagne)
   const rules = [
+    ["button.vthumb[data-image]", () => "> open"],
     ["button.vthumb", () => "> play"],
+    ["a.ticket__link--live", () => "> run"],
+    ["[data-open-visuals]", () => "> view"],
+    ["button.ticket__link[data-video]", () => "> play"],
     [".ticket, .gcard", () => "> open"],
     [".notion__views button", () => "> view"],
     ["#globe", () => "> drag"],
