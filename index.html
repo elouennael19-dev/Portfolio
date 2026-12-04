@@ -47,7 +47,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Nanum+Pen+Script&family=Inter:wght@300;400;500;600;700;900&family=Roboto+Mono:wght@400..600&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style.css?v=232">
+  <link rel="stylesheet" href="style.css?v=302">
   <script>
     // Écran d'accueil : seulement à la première visite (ou via #30s)
     (function () {
@@ -106,6 +106,7 @@
       <a href="#projects">[ projects ]</a>
       <a href="#outside">[ outside school ]</a>
       <a href="#contact">[ contact ]</a>
+      <a href="#askme" class="nav__cta">ask ai</a>
     </nav>
   </header>
 
@@ -448,6 +449,8 @@
       </div>
     </section>
 
+    <!-- Outside school : fond peint -->
+    <div class="duo-bg">
     <!-- ============ OUTSIDE SCHOOL ============ -->
     <section id="outside" class="section reveal">
       <span class="label mono">[OUTSIDE SCHOOL]</span>
@@ -494,7 +497,6 @@
           </div>
           <p class="tile__caption mono">KITESURF / SURF / RUNNING / GYM<br>BRITTANY</p>
           <p class="tile__text">Kitesurfing every week, surf (surf team captain in high school), running, 13 years of competitive BMX racing and 2 years as a volunteer coach for 8–9 year olds.</p>
-          <p class="statement-aside scribble">Plus a part‑time job:<br>finding an internship.</p>
         </article>
       </div>
     </section>
@@ -509,7 +511,31 @@
         <ul class="vmodal__text"></ul>
       </div>
     </dialog>
-    <!-- ============ FIN ============ -->
+    </div>
+
+    <!-- ============ ASK ME : section à part, fond noir façon iMessage mode sombre ============ -->
+    <section id="askme" class="section section--ask">
+      <span class="label mono">[ASK ME]</span>
+      <h2 class="statement">Need more details?</h2>
+      <!-- annotation manuscrite : comment marche le chat (à droite du titre, flèche vers la barre) -->
+      <span class="scribble scribble--how" aria-hidden="true"><span class="scribble__text">your question hits a vercel function,<br>which pulls my notion via its api,<br>then the claude api picks the answer.</span><svg class="scribble__arrow" viewBox="0 0 80 90"><path d="M70 4 Q 58 72, 6 78 M13.2 72.6 L6 78 L14.3 81.6"/></svg></span>
+      <!-- filtres de réfraction du verre liquide, générés en JS à la taille de chaque bulle -->
+      <svg id="glass-defs" width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"></svg>
+      <div id="ask" class="ask ask--dark" data-api="https://portfolio-chat-api-ashy.vercel.app/api/chat">
+          <div class="ask__log" aria-live="polite"></div>
+        <form class="ask__bar" autocomplete="off">
+          <img class="ask__logo" src="assets/img/logo.png" alt="" aria-hidden="true">
+          <input class="ask__input" name="q" maxlength="500" placeholder="Ask anything about me" aria-label="Ask a question about Elouen">
+          <button class="ask__send" type="submit" aria-label="Send"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5M6 11l6-6 6 6"/></svg></button>
+        </form>
+        <div class="ask__chips">
+          <button type="button" class="ask__chip">What's your flagship project?</button>
+          <button type="button" class="ask__chip">When can you start?</button>
+          <button type="button" class="ask__chip">Why should we hire you?</button>
+        </div>
+      </div>
+    </section>
+
     <section id="contact" class="section section--end">
       <div class="end__head">
         <span class="label mono">[CONTACT]</span>
@@ -520,6 +546,15 @@
     </section>
 
   </main>
+  <!-- [ASK AI] depuis le menu : le chat s'ouvre par-dessus la page floutée -->
+  <div class="ask-modal" id="ask-modal" hidden>
+    <div class="ask-modal__panel" role="dialog" aria-modal="true" aria-labelledby="ask-modal-title">
+      <button class="ask-modal__close mono" type="button" aria-label="Close">[ close ]</button>
+      <span class="label mono">[ASK AI]</span>
+      <h2 class="statement" id="ask-modal-title">Ask me anything.</h2>
+      <div class="ask-modal__slot"></div>
+    </div>
+  </div>
 
   <!-- ============ FOOTER / CONTACT ============ -->
   <footer class="footer">
@@ -529,6 +564,7 @@
         <a href="#about">About</a>
         <a href="#projects">Projects</a>
         <a href="#outside">Outside school</a>
+        <a href="#askme">Ask AI</a>
         <a href="#skills">Skills</a>
       </div>
       <div>
@@ -549,6 +585,6 @@
   <script src="https://cdn.jsdelivr.net/npm/d3@7.9.0/dist/d3.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/topojson-client@3.1.0/dist/topojson-client.min.js"></script>
   <div class="tcursor is-hidden" aria-hidden="true"><span class="tcursor__block"></span><span class="tcursor__cmd mono"></span></div>
-  <script src="script.js?v=136"></script>
+  <script src="script.js?v=152"></script>
 </body>
 </html>

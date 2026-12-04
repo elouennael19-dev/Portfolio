@@ -429,3 +429,240 @@ document.querySelectorAll(".reveal").forEach((el) => observer.observe(el));
   }));
 })();
 
+
+// [ASK ME] : questions à l'assistant (fonction Vercel), réponse affichée au fil de l'eau
+(() => {
+  const sec = document.getElementById("ask");
+  if (!sec) return;
+  const api = sec.dataset.api;
+  const log = sec.querySelector(".ask__log");
+  const form = sec.querySelector(".ask__bar");
+  const input = sec.querySelector(".ask__input");
+  const send = sec.querySelector(".ask__send");
+  const history = [];
+  const MOCK = new URLSearchParams(location.search).has("mock");
+  const MOCK_ANSWERS = [
+    [/start|when|available/i, "April 2027, for 4 to 6 months.\n– anywhere in the world\n– then an apprenticeship in France, 2027–28"],
+    [/flagship|project/i, "Portfolio Analysis, a Python app measuring portfolio diversification.\n– still in progress\n– details in the Projects section above"],
+    [/hire|why/i, "He ships real things and measures them.\n– 24 client projects, 12 clients\n– ranked 12th/85 in Year 3\n– R² from 0.63 to 0.93 on a forecasting model"],
+  ];
+  const mockAnswer = (q) =>
+    (MOCK_ANSWERS.find(([re]) => re.test(q)) || [, "Simulated answer: nothing is sent in mock mode.\n– this is a longer line to check wrapping inside the bubble on small screens"])[1];
+
+  // un échange façon iMessage : question à droite, réponse à gauche, déroulé en petit dessous
+  const turn = (q) => {
+    const t = document.createElement("div");
+    t.className = "ask__turn";
+    const qp = document.createElement("p");
+    qp.className = "ask__q";
+    qp.textContent = q;
+    const trace = document.createElement("ol");
+    trace.className = "ask__trace";
+    const a = document.createElement("p");
+    a.className = "ask__a";
+    t.append(qp, a, trace);
+    log.append(t);
+    return { trace, a };
+  };
+
+  async function ask(q) {
+    q = q.trim();
+    if (!q || send.disabled) return;
+    input.value = "";
+    const { trace, a: out } = turn(q);
+    history.push({ role: "user", content: q });
+    // Petit déroulé du workflow pendant l'attente de la première réponse
+    const steps = ["Got your question", "Looking through Elouen's Notion", "Writing the answer"];
+    const t0 = performance.now();
+    let i = 0;
+    const next = () => {
+      if (trace.lastChild) trace.lastChild.classList.add("is-done");
+      if (i >= steps.length) return;
+      const li = document.createElement("li");
+      li.textContent = steps[i++];
+      trace.appendChild(li);
+    };
+    next();
+    const timer = setInterval(() => { if (i < steps.length) next(); }, 420);
+    let first = true;
+    const settle = () => {
+      if (!first) return;
+      first = false;
+      clearInterval(timer);
+      while (i < steps.length) next();
+      trace.lastChild.classList.add("is-done");
+      trace.classList.add("is-folded");
+      trace.dataset.time = ((performance.now() - t0) / 1000).toFixed(1) + "s";
+    };
+    out.classList.add("is-typing");
+    send.disabled = true;
+    try {
+      if (MOCK) {
+        // mode simulation (?mock dans l'URL) : aucune requête, aucun crédit dépensé
+        await new Promise((res) => setTimeout(res, 1400));
+        const text = mockAnswer(q);
+        for (const word of text.split(/(?<=\s)/)) {
+          settle();
+          out.textContent += word;
+          await new Promise((res) => setTimeout(res, 35));
+        }
+        history.push({ role: "assistant", content: out.textContent });
+        return;
+      }
+      if (!api) throw new Error("no api");
+      const r = await fetch(api, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ messages: history }),
+      });
+      if (!r.ok || !r.body) throw new Error(r.status);
+      const reader = r.body.getReader();
+      const dec = new TextDecoder();
+      for (;;) {
+        const { value, done } = await reader.read();
+        if (done) break;
+        settle();
+        out.textContent += dec.decode(value, { stream: true });
+      }
+      history.push({ role: "assistant", content: out.textContent });
+    } catch (e) {
+      out.textContent = "I'm offline right now. Email Elouen: elouen.nael19@gmail.com";
+      history.pop();
+    } finally {
+      settle();
+      out.classList.remove("is-typing");
+      send.disabled = false;
+    }
+  }
+
+  form.addEventListener("submit", (e) => { e.preventDefault(); ask(input.value); });
+  sec.querySelectorAll(".ask__chip").forEach((b) => b.addEventListener("click", () => ask(b.textContent)));
+})();
+
+// Verre liquide (Chrome/Edge) : pour chaque bulle, une carte de déformation à sa taille exacte,
+// qui courbe le fond uniquement sur le bord arrondi, comme sur iOS.
+(() => {
+  const defs = document.getElementById("glass-defs");
+  if (!defs || !CSS.supports("backdrop-filter", "url(#x)") || CSS.supports("-webkit-backdrop-filter", "blur(1px)")) return;
+  const NS = "http://www.w3.org/2000/svg";
+  const els = [...document.querySelectorAll(".ask__bar, .ask__chip")];
+
+  const map = (w, h) => {
+    const cv = document.createElement("canvas");
+    cv.width = w; cv.height = h;
+    const ctx = cv.getContext("2d");
+    const img = ctx.createImageData(w, h);
+    // bord arrondi de rayon R (lu dans le CSS) : la réfraction suit le contour du rectangle
+    const R = Math.min(parseFloat(getComputedStyle(els[0]).borderTopLeftRadius) || 8, h / 2);
+    const zone = Math.min(h / 2, 12);
+    for (let y = 0; y < h; y++) {
+      for (let x = 0; x < w; x++) {
+        const px = x + 0.5 - w / 2, py = y + 0.5 - h / 2;
+        const ax = Math.abs(px) - (w / 2 - R), ay = Math.abs(py) - (h / 2 - R);
+        let dist, dx, dy;
+        if (ax > 0 && ay > 0) { const l = Math.hypot(ax, ay) || 1; dist = R - l; dx = Math.sign(px) * ax / l; dy = Math.sign(py) * ay / l; }
+        else if (ax > ay) { dist = R - ax; dx = Math.sign(px); dy = 0; }
+        else { dist = R - ay; dx = 0; dy = Math.sign(py); }
+        let ox = 0, oy = 0;
+        if (dist < zone) {
+          const t = 1 - Math.max(dist, 0) / zone;
+          const m = t * t;
+          ox = -dx * m; oy = -dy * m;
+        }
+        const i = (y * w + x) * 4;
+        img.data[i] = 128 + Math.round(127 * ox);
+        img.data[i + 1] = 128 + Math.round(127 * oy);
+        img.data[i + 2] = 128;
+        img.data[i + 3] = 255;
+      }
+    }
+    ctx.putImageData(img, 0, 0);
+    return cv.toDataURL();
+  };
+
+  const build = () => {
+    defs.innerHTML = "";
+    els.forEach((el, n) => {
+      const w = Math.round(el.offsetWidth), h = Math.round(el.offsetHeight);
+      if (!w || !h) return;
+      const id = "glass-" + n;
+      const f = document.createElementNS(NS, "filter");
+      f.setAttribute("id", id);
+      f.setAttribute("x", "0"); f.setAttribute("y", "0");
+      f.setAttribute("width", w); f.setAttribute("height", h);
+      f.setAttribute("filterUnits", "userSpaceOnUse");
+      f.setAttribute("color-interpolation-filters", "sRGB");
+      const im = document.createElementNS(NS, "feImage");
+      im.setAttribute("href", map(w, h));
+      im.setAttribute("x", "0"); im.setAttribute("y", "0");
+      im.setAttribute("width", w); im.setAttribute("height", h);
+      im.setAttribute("result", "map");
+      const dm = document.createElementNS(NS, "feDisplacementMap");
+      dm.setAttribute("in", "SourceGraphic"); dm.setAttribute("in2", "map");
+      dm.setAttribute("scale", Math.round(Math.min(h / 2, 16) * 0.9));
+      dm.setAttribute("xChannelSelector", "R"); dm.setAttribute("yChannelSelector", "G");
+      f.append(im, dm);
+      defs.appendChild(f);
+      el.style.backdropFilter = `url(#${id}) saturate(140%)`;
+    });
+  };
+
+  let t;
+  const later = () => { clearTimeout(t); t = setTimeout(build, 150); };
+  (document.fonts ? document.fonts.ready : Promise.resolve()).then(build);
+  window.addEventListener("resize", later);
+})();
+
+// [ASK AI] du menu : ouvre le chat dans une fenêtre, page floutée derrière.
+// Le même bloc #ask est déplacé dans la fenêtre puis remis à sa place à la fermeture.
+(() => {
+  const modal = document.getElementById("ask-modal");
+  const ask = document.getElementById("ask");
+  const navLink = document.querySelector('#nav-menu a[href="#askme"]');
+  if (!modal || !ask || !navLink) return;
+  const slot = modal.querySelector(".ask-modal__slot");
+  const home = ask.parentNode, after = ask.nextSibling;
+  let back = null;
+
+  const close = () => {
+    if (modal.hidden) return;
+    modal.hidden = true;
+    home.insertBefore(ask, after);
+    document.documentElement.classList.remove("ask-modal-open");
+    back && back.focus();
+  };
+  const open = (e) => {
+    e.preventDefault();
+    back = document.activeElement;
+    slot.appendChild(ask);
+    modal.hidden = false;
+    document.documentElement.classList.add("ask-modal-open");
+    ask.querySelector(".ask__input")?.focus({ preventScroll: true });
+  };
+
+  navLink.addEventListener("click", open);
+  modal.querySelector(".ask-modal__close").addEventListener("click", close);
+  modal.addEventListener("click", (e) => { if (e.target === modal) close(); });
+  document.addEventListener("keydown", (e) => { if (e.key === "Escape") close(); });
+})();
+
+// carré rouge du bouton [ask ai] : hors du menu pour échapper au mix-blend-mode
+(() => {
+  const cta = document.querySelector(".nav__cta");
+  if (!cta) return;
+  const dot = document.createElement("span");
+  dot.className = "nav-cta-dot";
+  dot.setAttribute("aria-hidden", "true");
+  document.body.appendChild(dot);
+  const place = () => {
+    const r = cta.getBoundingClientRect();
+    const cs = getComputedStyle(cta);
+    const x = r.left + parseFloat(cs.borderLeftWidth) + parseFloat(cs.paddingLeft);
+    dot.style.left = x + "px";
+    dot.style.top = (r.top + r.height / 2 - 3) + "px";
+  };
+  place();
+  addEventListener("resize", place);
+  addEventListener("load", place);
+  document.fonts && document.fonts.ready.then(place);
+})();
