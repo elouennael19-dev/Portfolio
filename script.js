@@ -444,6 +444,7 @@ document.querySelectorAll(".reveal").forEach((el) => observer.observe(el));
   const MOCK_ANSWERS = [
     [/start|when|available/i, "April 2027, for 4 to 6 months.\n– anywhere in the world\n– then an apprenticeship in France, 2027–28"],
     [/flagship|project/i, "Portfolio Analysis, a Python app measuring portfolio diversification.\n– still in progress\n– details in the Projects section above"],
+    [/founder|business/i, "NAEL CREATION, a B2B video production business, since 2023.\n– 24 projects for 12 clients\n– revenue ×3.5 from 2024 to 2025\n– a Notion CRM that cut reporting time by 85%"],
     [/hire|why/i, "He ships real things and measures them.\n– 24 client projects, 12 clients\n– ranked 12th/85 in Year 3\n– R² from 0.63 to 0.93 on a forecasting model"],
   ];
   const mockAnswer = (q) =>
@@ -537,6 +538,36 @@ document.querySelectorAll(".reveal").forEach((el) => observer.observe(el));
 
   form.addEventListener("submit", (e) => { e.preventDefault(); ask(input.value); });
   sec.querySelectorAll(".ask__chip").forEach((b) => b.addEventListener("click", () => ask(b.textContent)));
+
+  // Placeholder animé : les questions suggérées s'écrivent puis s'effacent dans la barre,
+  // seulement quand la barre est visible (et jamais si l'utilisateur réduit les animations)
+  (() => {
+    if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    // questions propres à la barre (les boutons dessous gardent les trois classiques)
+    const qs = [
+      "How did you take a model from R² 0.63 to 0.93?",
+      "How did you grow your video business ×3.5?",
+      "What does Portfolio Analysis actually measure?",
+      "Which data tools do you use day to day?",
+      "Would you move abroad for an internship?",
+      "How did you cut your reporting time by 85%?",
+    ];
+    let q = 0, n = 0, dir = 1, timer = null;
+    const tick = () => {
+      const s = qs[q];
+      n += dir;
+      input.placeholder = s.slice(0, n);
+      let wait = dir > 0 ? 55 + Math.random() * 45 : 25;
+      if (dir > 0 && n >= s.length) { dir = -1; wait = 1800; }
+      else if (dir < 0 && n <= 0) { dir = 1; q = (q + 1) % qs.length; wait = 450; }
+      timer = setTimeout(tick, wait);
+    };
+    const stop = () => { clearTimeout(timer); timer = null; };
+    new IntersectionObserver(([e]) => {
+      if (e.isIntersecting && !timer) timer = setTimeout(tick, 600);
+      else if (!e.isIntersecting) stop();
+    }).observe(form);
+  })();
 })();
 
 // Verre liquide (Chrome/Edge) : pour chaque bulle, une carte de déformation à sa taille exacte,
