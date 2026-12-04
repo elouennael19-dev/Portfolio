@@ -1414,7 +1414,7 @@ html.show-quick .quick { place-items: center; align-content: center; gap: 40px; 
   background:
     linear-gradient(to bottom, transparent 70%, #000 100%), /* fondu vers le noir de [ASK ME] */
     linear-gradient(rgba(0,0,0,.84), rgba(0,0,0,.84)),
-    url("assets/img/ask-landscape.webp?v=1") 55% center / cover no-repeat,
+    url("assets/img/ask-landscape.webp?v=1") 55% 100% / auto 135% no-repeat, /* agrandie et calée en bas : on voit plus le bas du tableau */
     var(--bg);
 }
 .duo-bg::after {
