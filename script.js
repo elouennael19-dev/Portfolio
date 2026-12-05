@@ -318,6 +318,7 @@ document.querySelectorAll(".reveal").forEach((el) => observer.observe(el));
     // petit texte sous la vidéo, si la vignette en fournit un
     info.hidden = !btn.dataset.text;
     modal.classList.toggle("vmodal--local", local);
+    modal.classList.toggle("vmodal--yt", !photo && /youtube/.test(btn.dataset.video));
     modal.classList.toggle("vmodal--info", !!btn.dataset.text);
     // data-caption : « titre\nlieu / date »
     const [title, ...meta] = (btn.dataset.caption || "").split("\n");

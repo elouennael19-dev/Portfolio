@@ -107,9 +107,11 @@ img { display: block; max-width: 100%; }
   inset: 0;
   z-index: -1;
   background:
-    linear-gradient(to bottom, rgba(0,0,0,.15) 0%, rgba(0,0,0,.35) 60%, var(--bg) 100%),
+    linear-gradient(to bottom, rgba(0,0,0,.15) 0%, rgba(0,0,0,.35) 60%, rgba(0,0,0,.6) 100%),
     url("assets/img/hero-bg.jpg") center / cover no-repeat;
   filter: brightness(.8) saturate(.95);
+  /* la photo s'arrête net en bas, avec une ombre douce sur la section claire qui suit */
+  box-shadow: 0 18px 40px rgba(0,0,0,.55), 0 4px 12px rgba(0,0,0,.35);
 }
 
 /* haut de page : fondu vers le blanc, pour que le menu (mode différence) ressorte en noir */
@@ -920,6 +922,9 @@ img { display: block; max-width: 100%; }
 .vmodal [hidden] { display: none; }
 /* vidéo hébergée sur le site : la modale prend juste la hauteur de la vidéo */
 .vmodal--local { height: auto; }
+/* YouTube : lecteur 16:9 sur fond noir, sans bande blanche */
+.vmodal--yt { height: fit-content; }
+.vmodal--yt iframe { display: block; height: auto; aspect-ratio: 16 / 9; background: #000; }
 /* avec un texte : la vidéo comme avant, et un rectangle noir collé à sa droite (coins arrondis à droite).
    Tailles calculées : --p = largeur du rectangle, --w = largeur totale (bornée pour laisser la croix visible en haut),
    hauteur = largeur de la vidéo × 9/16 → le noir fait exactement la hauteur de la vidéo */
@@ -1164,10 +1169,15 @@ main { position: relative; z-index: 1; background: var(--bg); }
   transition: opacity .8s ease, transform .8s ease;
 }
 .reveal.is-visible { opacity: 1; transform: none; }
+/* About : son fond clair est là dès le départ (il borde les coins arrondis de la photo d'accueil),
+   seul son contenu apparaît au scroll, sinon on voit du noir sous la photo puis un saut */
+.section--about.reveal { opacity: 1; transform: none; transition: none; }
+.section--about.reveal > * { opacity: 0; transform: translateY(40px); transition: opacity .8s ease, transform .8s ease; }
+.section--about.reveal.is-visible > * { opacity: 1; transform: none; }
 
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
-  .reveal { opacity: 1; transform: none; transition: none; }
+  .reveal, .section--about.reveal > * { opacity: 1; transform: none; transition: none; }
   .ripple { animation: none; }
   .pin.is-active .pin__pulse { animation: none; }
 }
@@ -1616,6 +1626,9 @@ html.show-quick .quick { place-items: center; align-content: center; gap: 40px; 
 }
 .ask-modal__panel .statement { color: #f5f5f7; max-width: none; }
 .ask-modal .ask--dark { margin-top: 72px; }
+.ask-modal__panel .statement:has(+ .ask-modal__lede) { margin-bottom: 8px; }
+.ask-modal__lede { max-width: 62ch; color: #8e8e93; font-family: var(--font-mono); font-size: 14px; line-height: 1.7; }
+.ask-modal__lede + .ask-modal__slot .ask--dark { margin-top: 48px; }
 /* plus d'air dans la fenêtre : label → titre, barre → boutons, entre les boutons */
 .ask-modal__panel > .label { display: block; margin-bottom: 20px; }
 .ask-modal .ask__chips { gap: 12px; margin-top: 28px; }
@@ -1631,6 +1644,7 @@ html.show-quick .quick { place-items: center; align-content: center; gap: 40px; 
 @media (max-width: 600px) {
   .ask-modal__panel { padding: 48px 20px 32px; border-radius: 22px; }
   .ask-modal .ask--dark { margin-top: 48px; }
+  .ask-modal__lede { font-size: 13px; }
 }
 .ask-modal .ask--dark .ask__trace { color: #a1a1a6; }
 

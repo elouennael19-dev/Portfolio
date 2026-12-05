@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://cdn.jsdelivr.net 'sha256-AT4KCY8XNWK8qqcpAlmrKsofJynwxZUeRhEk9ft6tsQ='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob: https:; media-src 'self' blob:; connect-src 'self' https://cdn.jsdelivr.net https://portfolio-chat-api-ashy.vercel.app; frame-src https://www.linkedin.com; object-src 'none'; base-uri 'self'; form-action 'self' mailto:">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://cdn.jsdelivr.net 'sha256-AT4KCY8XNWK8qqcpAlmrKsofJynwxZUeRhEk9ft6tsQ='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob: https:; media-src 'self' blob:; connect-src 'self' https://cdn.jsdelivr.net https://portfolio-chat-api-ashy.vercel.app; frame-src https://www.linkedin.com https://www.youtube-nocookie.com; object-src 'none'; base-uri 'self'; form-action 'self' mailto:">
   <meta name="referrer" content="strict-origin-when-cross-origin">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Elouen NAEL – Data &amp; AI Engineering Student | Portfolio</title>
@@ -49,7 +49,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Nanum+Pen+Script&family=Inter:wght@300;400;500;600;700;900&family=Roboto+Mono:wght@400..600&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style.css?v=302">
+  <link rel="stylesheet" href="style.css?v=311">
   <script>
     // Écran d'accueil : seulement à la première visite (ou via #30s)
     (function () {
@@ -478,14 +478,19 @@
         </article>
         <article class="tile">
           <div class="tile__media tile__media--video">
-            <button class="vthumb vthumb--still" data-image="assets/img/notion-talk.jpg" data-caption="Notion Talk&#10;ISEN BREST / 2025" data-text="~30|engineering students in the room&#10;1 hour|theory on slides, then live demos&#10;Databases|what Notion databases can do, shown on real systems" aria-label="Open the Notion talk photo and details">
-              <img src="assets/img/notion-talk.jpg" alt="Elouen giving a Notion talk to engineering students at ISEN Brest" width="960" height="1200" loading="lazy" style="object-position: 50% 72%">
-              <span class="vthumb__label mono">[ TALK / 30 PEOPLE / 2025 ]</span>
+            <button class="vthumb" data-video="https://www.youtube-nocookie.com/embed/pu32jWjAigA?autoplay=1&amp;rel=0" aria-label="Play the Notion video on YouTube">
+              <img src="assets/img/video-notion-yt.jpg?v=2" alt="" width="1280" height="720" loading="lazy">
+              <span class="vthumb__label mono">[ VIDEO / NOTION BASICS / 2026 ]</span>
+              <span class="vthumb__play" aria-hidden="true">▶&#xFE0E;</span>
             </button>
             <button class="vthumb vthumb--dark" data-video="assets/video/notion.mp4" data-caption="Notion Workshop&#10;ISEN BREST / NOV 2026" data-text="~20|engineering students, a workshop I designed and hosted&#10;2|live demos of systems I use daily&#10;Free|Notion Plus set up for everyone&#10;40 min|team hackathon, judged by Notion campus leaders" aria-label="Play the Notion workshop video">
               <img src="assets/img/video-notion.jpg?v=3" alt="" width="1200" height="675" loading="lazy">
               <span class="vthumb__label mono">[ WORKSHOP / 20 PEOPLE / 2026 ]</span>
               <span class="vthumb__play" aria-hidden="true">▶&#xFE0E;</span>
+            </button>
+            <button class="vthumb vthumb--still" data-image="assets/img/notion-talk.jpg" data-caption="Notion Talk&#10;ISEN BREST / 2025" data-text="~30|engineering students in the room&#10;1 hour|theory on slides, then live demos&#10;Databases|what Notion databases can do, shown on real systems" aria-label="Open the Notion talk photo and details">
+              <img src="assets/img/notion-talk.jpg" alt="Elouen giving a Notion talk to engineering students at ISEN Brest" width="960" height="1200" loading="lazy" style="object-position: 50% 72%">
+              <span class="vthumb__label mono">[ TALK / 30 PEOPLE / 2025 ]</span>
             </button>
           </div>
           <p class="tile__caption mono">NOTION CAMPUS LEADER<br>ISEN BREST / 2026</p>
@@ -505,7 +510,7 @@
 
     <dialog class="vmodal" aria-label="Video">
       <button class="vmodal__close" aria-label="Close">✕</button>
-      <iframe title="Video" allowfullscreen></iframe>
+      <iframe title="Video" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe>
       <video controls playsinline preload="none" hidden></video>
       <img class="vmodal__img" alt="Elouen giving a Notion talk to engineering students at ISEN Brest" hidden>
       <div class="vmodal__info" hidden>
@@ -550,10 +555,11 @@
   </main>
   <!-- [ASK AI] depuis le menu : le chat s'ouvre par-dessus la page floutée -->
   <div class="ask-modal" id="ask-modal" hidden>
-    <div class="ask-modal__panel" role="dialog" aria-modal="true" aria-labelledby="ask-modal-title">
+    <div class="ask-modal__panel" role="dialog" aria-modal="true" aria-labelledby="ask-modal-title" aria-describedby="ask-modal-desc">
       <button class="ask-modal__close mono" type="button" aria-label="Close">[ close ]</button>
       <span class="label mono">[ASK AI]</span>
       <h2 class="statement" id="ask-modal-title">Ask me anything.</h2>
+      <p class="ask-modal__lede" id="ask-modal-desc">Your question hits a Vercel function, which pulls my context from Notion through its API. Then Claude reads it and writes the answer, so follow-ups work too.</p>
       <div class="ask-modal__slot"></div>
     </div>
   </div>
@@ -587,6 +593,6 @@
   <script src="https://cdn.jsdelivr.net/npm/d3@7.9.0/dist/d3.min.js" integrity="sha384-CjloA8y00+1SDAUkjs099PVfnY2KmDC2BZnws9kh8D/lX1s46w6EPhpXdqMfjK6i" crossorigin="anonymous"></script>
   <script src="https://cdn.jsdelivr.net/npm/topojson-client@3.1.0/dist/topojson-client.min.js" integrity="sha384-Ukv1p/xTma6P4/2bY5KzWBw+ydSpXmhCMtyciIQVDJ1RmOxtCYNMF1uXT9T63H67" crossorigin="anonymous"></script>
   <div class="tcursor is-hidden" aria-hidden="true"><span class="tcursor__block"></span><span class="tcursor__cmd mono"></span></div>
-  <script src="script.js?v=152"></script>
+  <script src="script.js?v=153"></script>
 </body>
 </html>
