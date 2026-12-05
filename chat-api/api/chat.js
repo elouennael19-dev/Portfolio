@@ -92,6 +92,9 @@ export default async function handler(req, res) {
     const stream = client.beta.messages.stream({
       model: "claude-sonnet-5-5",
       max_tokens: 400,
+      // Réflexion coupée : sur Sonnet 5.5 elle est active par défaut et compte dans max_tokens,
+      // elle pouvait consommer les 400 jetons et laisser une réponse vide.
+      thinking: { type: "between_tools" },
       output_config: { effort: "low" },
       betas: ["server-side-fallback-2026-07-01"],
       fallbacks: "default",
@@ -99,10 +102,14 @@ export default async function handler(req, res) {
       system,
       messages,
     });
-    stream.on("text", (delta) => res.write(delta));
+    let wrote = false;
+    stream.on("text", (delta) => { if (delta) wrote = true; res.write(delta); });
     const final = await stream.finalMessage();
     if (final.stop_reason === "refusal") {
       res.write("\n\nI can't answer that one. Ask Elouen directly: elouen.nael19@gmail.com");
+    } else if (!wrote) {
+      console.error("empty answer", final.stop_reason, final.usage);
+      res.write("No answer this time, sorry. Try again, or email Elouen: elouen.nael19@gmail.com");
     }
     res.end();
   } catch (err) {
