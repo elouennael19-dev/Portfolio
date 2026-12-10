@@ -1176,7 +1176,26 @@ main { position: relative; z-index: 1; background: var(--bg); }
 .footer__cols a { color: var(--soft); transition: color .2s; width: fit-content; }
 .footer__cols a:hover { color: var(--accent); }
 
-.footer__legal { color: #555; margin-top: 48px; }
+.footer__legal {
+  color: #555;
+  margin-top: 48px;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 8px 24px;
+}
+.footer__spark {
+  width: 1.1em;
+  height: 1.1em;
+  margin-left: .4em;
+  vertical-align: -.2em;
+  stroke: #D97757;            /* terracotta de Claude */
+  stroke-width: 2.4;
+  stroke-linecap: round;
+  fill: none;
+  transition: transform .6s ease;
+}
+.footer__made:hover .footer__spark { transform: rotate(90deg); }
 
 /* =========================================================
    Apparition au scroll
