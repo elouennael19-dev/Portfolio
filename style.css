@@ -1414,28 +1414,6 @@ html.show-quick .quick { place-items: center; align-content: center; gap: 40px; 
   stroke-width: 1.3;
 }
 
-/* 1 bis. Portrait (About) : la pointe de la flèche est ancrée juste à l'extérieur du cercle,
-   sur la diagonale haut-droite (88% / 12% du cadre carré), et pointe à 45° vers le centre,
-   quelle que soit la taille du portrait. Le texte suit, en haut à droite de la flèche. */
-.scribble--portrait {
-  position: absolute;
-  left: 88%; top: 12%;
-  width: 0; height: 0;
-  font-size: 21px;
-  white-space: nowrap;
-  pointer-events: none;
-}
-.scribble--portrait .scribble__arrow {
-  position: absolute; left: -4.8px; top: -22.4px;
-  width: 43.2px; height: 25.6px;
-  stroke-width: 1.3;
-}
-.scribble--portrait .scribble__text {
-  position: absolute; left: 46px; top: -32px;
-  transform: rotate(-4deg);
-  transform-origin: left center;
-}
-
 /* 1 ter. Outside school : « my latest production » au-dessus de la vidéo Notion, flèche qui descend dessus */
 .tile--campus { position: relative; }
 .scribble--latest {
