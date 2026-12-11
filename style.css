@@ -396,6 +396,16 @@ img { display: block; max-width: 100%; }
 .globe__grat { fill: none; stroke: rgba(0,0,0,.06); stroke-width: .6; }
 .globe__land { fill: #d6d9de; stroke: #fff; stroke-width: .5; }
 .globe__outline { fill: none; stroke: rgba(0,0,0,.1); }
+/* DataCamp : globe noir, continents en points verts. Les opacités sont pilotées
+   par script.js pendant la rotation ; les points sont sur un canvas posé sur le SVG. */
+canvas.globe__dots {
+  position: absolute; top: 0; left: 50%;
+  width: 100%; max-width: 440px; aspect-ratio: 1;
+  transform: translateX(-50%);
+  opacity: 0;
+  pointer-events: none;
+}
+.globe__grat { transition: stroke .4s ease; }
 
 
 .pin { cursor: pointer; }
@@ -420,7 +430,6 @@ img { display: block; max-width: 100%; }
   all: unset;
   box-sizing: border-box;
   display: grid;
-  gap: 6px;
   width: 100%;
   padding: 22px 0 22px 20px;
   border-bottom: 1px solid var(--line);
@@ -437,21 +446,42 @@ img { display: block; max-width: 100%; }
   background: var(--line);
   transition: background .3s;
 }
+/* espacement en marges (pas en gap) : le détail fermé ne laisse aucun espace */
+.study > * + * { margin-top: 6px; }
 .study:hover { padding-left: 28px; }
 .study:focus-visible { outline: 2px solid var(--ring-a); outline-offset: 4px; }
 .study__head { display: flex; justify-content: space-between; align-items: baseline; gap: 16px; }
 .study__name { font-weight: 700; font-size: clamp(20px, 2.4vw, 30px); letter-spacing: -0.03em; line-height: 1.1; }
 .study__year, .study__place { color: var(--muted); }
-.study__detail {
-  display: none;
+/* détail repliable : s'ouvre et se ferme en douceur (hauteur via grid 0fr → 1fr)
+   au lieu d'apparaître d'un coup et de faire sauter la liste */
+.study > .study__detail {
+  display: grid;
+  grid-template-rows: 0fr;
+  margin-top: 0;
+  opacity: 0;
   font-family: var(--font-mono);
   font-size: 15px;
   line-height: 1.7;
   color: var(--soft);
   max-width: 42ch;
+  transition: grid-template-rows .45s cubic-bezier(.2, .7, .2, 1),
+              margin-top .45s cubic-bezier(.2, .7, .2, 1),
+              opacity .25s ease;
 }
+.study__detail-in { overflow: hidden; min-height: 0; }
 .study.is-active::before { background: var(--ring-a); }
-.study.is-active .study__detail { display: block; margin-top: 6px; }
+.study.is-active > .study__detail {
+  grid-template-rows: 1fr;
+  margin-top: 12px;
+  opacity: 1;
+  transition: grid-template-rows .45s cubic-bezier(.2, .7, .2, 1),
+              margin-top .45s cubic-bezier(.2, .7, .2, 1),
+              opacity .35s ease .12s;  /* le texte arrive une fois la place ouverte */
+}
+@media (prefers-reduced-motion: reduce) {
+  .study > .study__detail, .study.is-active > .study__detail { transition: none; }
+}
 /* cours DataCamp : un sujet par ligne, facile à parcourir */
 .courses { display: block; margin-top: 8px; }
 .courses__row { display: grid; grid-template-columns: 7ch 1fr; gap: 12px; padding: 4px 0; border-top: 1px solid var(--line); }
@@ -837,6 +867,17 @@ img { display: block; max-width: 100%; }
 .stats__num { font-weight: 700; font-size: clamp(32px, 4.5vw, 56px); letter-spacing: -0.03em; line-height: 1; white-space: nowrap; }
 .stats__num small { font-size: .4em; font-weight: 500; color: var(--muted); letter-spacing: 0; margin-left: 2px; }
 .stats .mono { color: var(--muted); line-height: 1.6; }
+/* pop-in vertical « à la Apple » : chaque nombre monte depuis sous sa ligne de base,
+   masqué par le bas, avec un léger rebond ; sans fondu, de gauche à droite
+   (enveloppe .stats__in et classes posées par script.js) */
+.stats--pop .stats__num { clip-path: inset(-0.5em -0.5em 0 -0.5em); }
+.stats--pop .stats__in {
+  display: inline-block;
+  transform: translateY(105%);
+  transition: transform .7s cubic-bezier(.2, 1.25, .35, 1);
+  transition-delay: calc(var(--i) * 90ms);
+}
+.stats--pop.is-in .stats__in { transform: none; }
 
 /* ---------- Tuiles Outside school ---------- */
 .tiles {

@@ -76,8 +76,24 @@ document.querySelectorAll(".reveal").forEach((el) => observer.observe(el));
   grad.append("stop").attr("offset", "100%").attr("stop-color", "#e2e6eb");
 
   svg.append("path").datum({ type: "Sphere" }).attr("class", "globe__sphere");
+  // version « en ligne » (DataCamp) : sphère noire, continents dessinés en points verts
   svg.append("path").datum(d3.geoGraticule10()).attr("class", "globe__grat");
-  const land = svg.append("g");
+  const land = svg.append("path").attr("class", "globe__land");   // tous les pays en un seul tracé : plus fluide
+  // les points sont dessinés sur un canvas posé sur le SVG : bien plus léger à animer
+  const dotCanvas = document.createElement("canvas");
+  dotCanvas.className = "globe__dots";
+  svgEl.after(dotCanvas);
+  const dctx = dotCanvas.getContext("2d");
+  let dotPts = null;        // [lon, lat] des points sur les terres
+  let blend = 0;            // 0 = Terre claire, 1 = globe noir à points
+
+  // les 6 cours DataCamp terminés, lus dans la liste (« Python » + « Introduction »…)
+  const courses = [...document.querySelectorAll(".courses__row")].flatMap((row) => {
+    const topic = row.querySelector(".courses__topic").textContent.trim();
+    return row.lastElementChild.textContent.split("·").map((c) => `${topic} · ${c.trim()}`);
+  });
+  const sats = courses.map((name, i) => ({ name, a0: (i / courses.length) * 2 * Math.PI, x: 0, y: 0, front: true }));
+  let hoverSat = -1;
   svg.append("path").datum({ type: "Sphere" }).attr("class", "globe__outline");
 
   const pins = svg.append("g").selectAll("g").data(places.filter((p) => p.coords)).join("g")
@@ -109,7 +125,8 @@ document.querySelectorAll(".reveal").forEach((el) => observer.observe(el));
 
   function render() {
     svg.selectAll(".globe__sphere, .globe__grat, .globe__outline").attr("d", path);
-    land.selectAll("path").attr("d", path);
+    if (blend < 1) land.attr("d", path);
+    if (blend > 0) drawDots();
     const r = projection.rotate();
     const center = [-r[0], -r[1]];
     pins
@@ -133,19 +150,185 @@ document.querySelectorAll(".reveal").forEach((el) => observer.observe(el));
       b.setAttribute("aria-pressed", on);
     });
     pins.classed("is-active", (d) => d === place);
-    // cours en ligne : pas de lieu, le globe reprend sa rotation lente
-    if (!place.coords) { if (tween) tween.stop(); auto = !reduceMotion; return; }
+    // cours en ligne : la Terre fait un tour rapide et devient un globe noir à points verts
+    if (!place.coords) { goDigital(); return; }
+    const startBlend = blend;
     const from = projection.rotate();
-    const to = [-place.coords[0], -place.coords[1] * 0.8];
+    // plus court chemin en longitude : jamais de tour à l'envers pour « dévisser » un tour déjà fait
+    from[0] = ((from[0] % 360) + 540) % 360 - 180;
+    let lon = -place.coords[0];
+    lon = from[0] + ((((lon - from[0]) % 360) + 540) % 360 - 180);
+    const to = [lon, -place.coords[1] * 0.8];
     const interp = d3.interpolate(from, to);
     if (tween) tween.stop();
     if (reduceMotion) { projection.rotate(to); render(); return; }
+    if (reduceMotion) { setBlend(0); }
     tween = d3.timer((t) => {
       const k = Math.min(1, t / 1200);
+      if (startBlend > 0) setBlend(startBlend * (1 - ramp(k, 0, 0.45)));
       projection.rotate(interp(d3.easeCubicInOut(k)));
       render();
       if (k === 1) tween.stop();
     });
+  }
+
+  const ramp = (k, a, b) => { const x = Math.min(1, Math.max(0, (k - a) / (b - a))); return x * x * (3 - 2 * x); };
+
+  // fondu entre les deux globes, piloté image par image par la rotation (pas de transition CSS)
+  function setBlend(b) {
+    blend = b;
+    dotCanvas.style.opacity = b;
+    land.style("opacity", 1 - b);
+    pins.style("opacity", 1 - b).style("pointer-events", b > 0.5 ? "none" : null);
+    svgEl.classList.toggle("is-digital", b > 0.5);
+  }
+
+  function drawDots() {
+    if (!dotPts) return;
+    const dpr = window.devicePixelRatio || 1;
+    const css = svgEl.clientWidth;
+    if (dotCanvas.width !== Math.round(css * dpr)) {
+      dotCanvas.width = dotCanvas.height = Math.round(css * dpr);
+    }
+    const k = (css * dpr) / size;
+    dctx.setTransform(1, 0, 0, 1, 0, 0);
+    dctx.clearRect(0, 0, dotCanvas.width, dotCanvas.height);
+    dctx.setTransform(k, 0, 0, k, 0, 0);
+    dctx.fillStyle = GREEN;
+    const r = projection.rotate();
+    const center = [-r[0], -r[1]];
+    for (const p of dotPts) {
+      const d = d3.geoDistance(p, center);
+      if (d > Math.PI / 2) continue;
+      const c = Math.cos(d);                 // 1 au centre, 0 au bord
+      const [x, y] = projection(p);
+      dctx.globalAlpha = 0.25 + 0.75 * c;    // les points s'estompent vers le bord : effet de volume
+      dctx.beginPath();
+      dctx.arc(x, y, 0.8 + 0.6 * c, 0, 2 * Math.PI);
+      dctx.fill();
+    }
+    drawOrbit(k);
+  }
+
+  // orbite inclinée autour du globe : un satellite par cours terminé
+  const TILT = 0.38, ROLL = -0.21;        // inclinaison vue d'au-dessus, légère bascule
+  const GREEN = "#0a8a3c";                // vert foncé : lisible sur le globe clair
+  function orbitPoint(a, R) {
+    const x = R * Math.cos(a), z = R * Math.sin(a);
+    const y1 = -z * Math.sin(TILT), z1 = z * Math.cos(TILT);
+    return [
+      size / 2 + x * Math.cos(ROLL) - y1 * Math.sin(ROLL),
+      size / 2 + x * Math.sin(ROLL) + y1 * Math.cos(ROLL),
+      z1,
+    ];
+  }
+  function drawOrbit(k) {
+    const R = projection.scale();
+    const Ro = R * (1 + 0.035 * ramp(blend, 0.5, 1)); // anneau au ras du globe : le globe garde sa taille
+    const hidden = (x, y, z) => z < 0 && Math.hypot(x - size / 2, y - size / 2) < R;
+    // anneau : plus marqué devant, caché derrière la planète
+    dctx.lineWidth = 0.8;
+    dctx.strokeStyle = GREEN;
+    for (let i = 0; i < 180; i++) {
+      const p = orbitPoint((i / 180) * 2 * Math.PI, Ro), q = orbitPoint(((i + 1) / 180) * 2 * Math.PI, Ro);
+      if (hidden(...p)) continue;
+      dctx.globalAlpha = p[2] >= 0 ? 0.45 : 0.18;
+      dctx.beginPath(); dctx.moveTo(p[0], p[1]); dctx.lineTo(q[0], q[1]); dctx.stroke();
+    }
+    const t = performance.now() / 1000;
+    sats.forEach((s, i) => {
+      const [x, y, z] = orbitPoint(s.a0 + t * 0.22, Ro);
+      s.x = x * k / (window.devicePixelRatio || 1); s.y = y * k / (window.devicePixelRatio || 1);
+      // fondu progressif quand le satellite passe derrière la planète (plus de coupure nette)
+      s.vis = z >= 0 ? 1 : ramp(Math.hypot(x - size / 2, y - size / 2), R, R + 28);
+      s.front = s.vis > 0.05; s.z = z;
+      if (s.vis <= 0) return;
+      const depth = 0.55 + 0.45 * (z / Ro + 1) / 2;    // plus gros et plus vif devant
+      dctx.globalAlpha = 0.25 * depth * s.vis;
+      dctx.fillStyle = GREEN;
+      dctx.beginPath(); dctx.arc(x, y, (i === hoverSat ? 9 : 6) * depth, 0, 2 * Math.PI); dctx.fill();
+      dctx.globalAlpha = depth * s.vis;
+      dctx.beginPath(); dctx.arc(x, y, 3 * depth, 0, 2 * Math.PI); dctx.fill();
+    });
+    // nom de chaque cours au-dessus de son satellite, toujours visible (le plus proche dessiné en dernier)
+    const dprK = (window.devicePixelRatio || 1) / k;
+    dctx.font = "500 10px 'Roboto Mono', monospace";
+    dctx.textBaseline = "middle";
+    sats.filter((s) => s.vis > 0).sort((a, b) => a.z - b.z).forEach((s) => {
+      const x = s.x * dprK, y = s.y * dprK;
+      const depth = 0.55 + 0.45 * (s.z / Ro + 1) / 2;
+      const label = s.name.toUpperCase();
+      const w = dctx.measureText(label).width + 12;
+      const lx = Math.min(Math.max(x - w / 2, 2), size - w - 2), ly = y - 28;
+      dctx.globalAlpha = (sats.indexOf(s) === hoverSat ? 1 : 0.6 + 0.4 * depth) * s.vis * s.vis * ramp(blend, 0.6, 1);
+      dctx.fillStyle = "#0b0b0b";
+      dctx.beginPath(); dctx.roundRect(lx, ly, w, 18, 3); dctx.fill();
+      dctx.strokeStyle = GREEN; dctx.lineWidth = 1; dctx.stroke();
+      dctx.fillStyle = "#03ef62";
+      dctx.fillText(label, lx + 6, ly + 9.5);
+    });
+  }
+
+  // survol des satellites (et toucher sur mobile) : affiche le nom du cours
+  function pickSat(e) {
+    if (blend < 1) { hoverSat = -1; return; }
+    const r = dotCanvas.getBoundingClientRect();
+    const mx = e.clientX - r.left, my = e.clientY - r.top;
+    let best = -1, bestD = 18;
+    sats.forEach((s, i) => {
+      const d = Math.hypot(s.x - mx, s.y - my);
+      if (s.front && d < bestD) { best = i; bestD = d; }
+    });
+    hoverSat = best;
+    svgEl.parentElement.style.cursor = best >= 0 ? "pointer" : "";
+  }
+  svgEl.parentElement.addEventListener("pointermove", pickSat);
+  svgEl.parentElement.addEventListener("pointerdown", pickSat);
+  svgEl.parentElement.addEventListener("pointerleave", () => { hoverSat = -1; });
+
+  function goDigital() {
+    if (tween) tween.stop();
+    buildDots();
+    if (reduceMotion) { setBlend(1); render(); return; }
+    const from = projection.rotate();
+    const to = [from[0] + 360, -18];   // même sens que la rotation lente qui suit
+    const interp = d3.interpolate(from, to);
+    const startBlend = blend;
+    tween = d3.timer((t) => {
+      const k = Math.min(1, t / 1600);
+      // la bascule se fait pendant le tour, quand la Terre va le plus vite
+      setBlend(startBlend + (1 - startBlend) * ramp(k, 0.2, 0.6));
+      projection.rotate(interp(d3.easeSinInOut(k)));
+      render();
+      if (k === 1) { tween.stop(); tween = null; auto = true; }
+    });
+  }
+
+  // grille de points régulière (même espacement à toutes les latitudes), gardée sur les terres.
+  // Les terres sont dessinées une fois sur un petit canvas (carte plate) : tester un pixel
+  // est instantané, contrairement à d3.geoContains sur chaque point.
+  let world = null;
+  function buildDots() {
+    if (dotPts || !world) return;
+    const W = 1440, H = 720;
+    const cv = document.createElement("canvas");
+    cv.width = W; cv.height = H;
+    const ctx = cv.getContext("2d", { willReadFrequently: true });
+    const flat = d3.geoEquirectangular().scale(W / (2 * Math.PI)).translate([W / 2, H / 2]);
+    ctx.beginPath();
+    d3.geoPath(flat, ctx)(topojson.merge(world, world.objects.countries.geometries));
+    ctx.fill();
+    const px = ctx.getImageData(0, 0, W, H).data;
+    const pts = [];
+    const step = 2.4;
+    for (let lat = -58; lat <= 84; lat += step) {
+      const dLon = step / Math.cos(lat * Math.PI / 180);
+      for (let lon = -180; lon < 180; lon += dLon) {
+        const [x, y] = flat([lon, lat]);
+        if (px[(Math.floor(y) * W + Math.floor(x)) * 4 + 3] > 127) pts.push([lon, lat]);
+      }
+    }
+    dotPts = pts;
   }
 
   buttons.forEach((b, i) => b.addEventListener("click", () => select(places[i])));
@@ -169,21 +352,22 @@ document.querySelectorAll(".reveal").forEach((el) => observer.observe(el));
   let visible = false;
   new IntersectionObserver(([e]) => { visible = e.isIntersecting; }).observe(svgEl);
   d3.timer(() => {
-    if (!auto || !visible) return;
-    const r = projection.rotate();
-    projection.rotate([r[0] + 0.08, r[1]]);
-    render();
+    if (!visible) return;
+    if (auto) {
+      const r = projection.rotate();
+      projection.rotate([r[0] + 0.08, r[1]]);
+      render();
+    } else if (blend > 0) drawDots();   // les satellites continuent d'orbiter
   });
 
   // carte du monde servie par le site (plus de dépendance au CDN) ; repli sur le CDN si le fichier local manque
   d3.json("assets/data/countries-110m.json")
     .catch(() => d3.json("https://cdn.jsdelivr.net/npm/world-atlas@2.0.2/countries-110m.json"))
-    .then((world) => {
+    .then((w) => {
+    world = w;
+    (window.requestIdleCallback || setTimeout)(buildDots);   // prêt avant le premier clic
     const features = topojson.feature(world, world.objects.countries).features;
-    land.selectAll("path")
-      .data(features)
-      .join("path")
-      .attr("class", "globe__land");
+    land.datum({ type: "FeatureCollection", features });
     render();
   });
 
@@ -698,3 +882,22 @@ document.querySelectorAll(".reveal").forEach((el) => observer.observe(el));
   addEventListener("load", place);
   document.fonts && document.fonts.ready.then(place);
 })();
+
+// Chiffres clés : pop-in vertical de gauche à droite, une seule fois, à l'arrivée de la bande
+(function initStatsPop() {
+  const band = document.querySelector(".stats");
+  if (!band || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  band.querySelectorAll(".stats__num").forEach((n, i) => {
+    const inner = document.createElement("span");   // c'est lui qui monte ; le nombre masque le bas
+    inner.className = "stats__in";
+    inner.append(...n.childNodes);
+    n.appendChild(inner);
+    n.style.setProperty("--i", i);
+  });
+  band.classList.add("stats--pop");
+  const io = new IntersectionObserver(([e]) => {
+    if (e.isIntersecting) { io.disconnect(); band.classList.add("is-in"); }
+  }, { threshold: 0.6 });
+  io.observe(band);
+})();
+
