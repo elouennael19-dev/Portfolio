@@ -1189,7 +1189,7 @@ main { position: relative; z-index: 1; background: var(--bg); }
   height: 1.1em;
   margin-left: .4em;
   vertical-align: -.2em;
-  stroke: #D97757;            /* terracotta de Claude */
+  stroke: currentColor;       /* même gris que le texte du footer */
   stroke-width: 2.4;
   stroke-linecap: round;
   fill: none;
