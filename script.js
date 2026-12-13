@@ -590,10 +590,15 @@ document.querySelectorAll(".reveal").forEach((el) => observer.observe(el));
   new MutationObserver(sync).observe(document.body, { subtree: true, attributes: true, attributeFilter: ["open"] });
 })();
 
-// Écran d'accueil : < 30s → version courte ; « I have time » → site complet
+// Écran d'accueil : < 30s → vidéo de 36 s ; « I have time » → site complet.
+// La vidéo finit sur une image blanche [ SCROLL ] : le premier scroll fait remonter la page et dévoile le site.
 (function intro() {
   const root = document.documentElement;
+  const quick = document.querySelector(".quick");
+  const video = document.getElementById("quick-video");
   const remember = () => { try { localStorage.setItem("intro-seen", "1"); } catch (e) {} };
+  const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  let openedAt = 0, exiting = false;
 
   function leave(cls, sel, then) {
     const el = document.querySelector(sel);
@@ -601,16 +606,112 @@ document.querySelectorAll(".reveal").forEach((el) => observer.observe(el));
     setTimeout(() => { root.classList.remove(cls); el.classList.remove("is-leaving"); if (then) then(); }, 450);
   }
 
-  document.querySelectorAll("[data-intro]").forEach((btn) => btn.addEventListener("click", () => {
-    remember();
-    if (btn.dataset.intro === "quick") {
+  // --- lecteur ---
+  const fill = quick.querySelector(".quick__fill");
+  const time = quick.querySelector(".quick__time");
+  const toggleBtn = quick.querySelector(".quick__toggle");
+  const soundBtn = quick.querySelector(".quick__sound");
+  const fmt = (t) => Math.floor(t / 60) + ":" + String(Math.floor(t % 60)).padStart(2, "0");
+  const sync = () => {
+    const d = video.duration || 36;
+    fill.style.width = (video.currentTime / d) * 100 + "%";
+    time.textContent = fmt(video.currentTime) + " / " + fmt(d);
+    toggleBtn.textContent = video.paused ? "[ PLAY ]" : "[ PAUSE ]";
+    soundBtn.textContent = video.muted ? "[ SOUND ON ]" : "[ SOUND OFF ]";
+  };
+  ["timeupdate", "loadedmetadata", "volumechange"].forEach((e) => video.addEventListener(e, sync));
+  video.addEventListener("play", () => { quick.classList.add("is-playing"); quick.classList.remove("is-ended"); sync(); });
+  video.addEventListener("pause", () => { quick.classList.remove("is-playing"); sync(); });
+  video.addEventListener("ended", () => quick.classList.add("is-ended"));
+
+  function play(withSound) {
+    if (video.ended) video.currentTime = 0;
+    video.muted = !withSound;
+    return video.play().catch(() => {
+      if (!withSound) return;
+      video.muted = true; // son bloqué sans clic : on lance en muet, [ SOUND ON ] reste proposé
+      return video.play().catch(() => {});
+    });
+  }
+  let started = false;
+  video.addEventListener("play", () => (started = true), { once: true });
+  const toggle = () => {
+    if (!video.paused) return video.pause();
+    if (!started) return play(true);
+    if (video.ended) video.currentTime = 0;
+    video.play().catch(() => {});
+  };
+  video.addEventListener("click", toggle);
+  toggleBtn.addEventListener("click", toggle);
+  quick.querySelector(".quick__play").addEventListener("click", () => play(true));
+  soundBtn.addEventListener("click", () => { video.muted = !video.muted; if (video.paused) play(!video.muted); });
+
+  function openQuick() {
+    // débloque le son tant qu'on est dans le clic, puis remet la vidéo au début
+    video.muted = false;
+    video.play().then(() => { video.pause(); video.currentTime = 0; }).catch(() => {});
+    const intro = document.querySelector(".intro");
+    const show = () => {
       root.classList.add("show-quick");
       root.classList.remove("show-intro");
+      intro.classList.remove("is-out");
       history.replaceState(null, "", "#30s");
-    } else {
-      const from = root.classList.contains("show-quick") ? ["show-quick", ".quick"] : ["show-intro", ".intro"];
-      leave(from[0], from[1], () => { history.replaceState(null, "", location.pathname); scrollTo(0, 0); });
-    }
+      openedAt = performance.now();
+      setTimeout(() => play(true), reduce ? 0 : 950); // une fois le volet de la vidéo ouvert
+    };
+    if (reduce) return show();
+    intro.classList.add("is-out");
+    setTimeout(show, 480);
+  }
+
+  // --- sortie : la page blanche remonte comme un scroll ---
+  function exitQuick() {
+    if (exiting || !root.classList.contains("show-quick")) return;
+    exiting = true;
+    remember();
+    video.pause();
+    const done = () => {
+      root.classList.remove("show-quick");
+      quick.classList.remove("is-scrolling", "is-ended");
+      history.replaceState(null, "", location.pathname);
+      scrollTo(0, 0);
+      exiting = false;
+    };
+    if (reduce) return leave("show-quick", ".quick", done);
+    quick.classList.add("is-scrolling");
+    setTimeout(done, 950);
+  }
+  // sur mobile la page peut défiler (vidéo + liens empilés) : on ne sort qu'une fois en bas
+  const atBottom = () => quick.scrollTop + quick.clientHeight >= quick.scrollHeight - 2;
+  const ready = () => root.classList.contains("show-quick") && performance.now() - openedAt > 700;
+  let wheelSum = 0, wheelTimer;
+  addEventListener("wheel", (e) => {
+    if (!ready() || !atBottom() || e.deltaY <= 0) return;
+    wheelSum += e.deltaY;
+    clearTimeout(wheelTimer);
+    wheelTimer = setTimeout(() => (wheelSum = 0), 200);
+    if (wheelSum > 40) exitQuick();
+  }, { passive: true });
+  let touchY = null;
+  addEventListener("touchstart", (e) => { touchY = e.touches[0].clientY; }, { passive: true });
+  addEventListener("touchmove", (e) => {
+    if (touchY === null || !ready() || !atBottom()) return;
+    if (touchY - e.touches[0].clientY > 50) { touchY = null; exitQuick(); }
+  }, { passive: true });
+  addEventListener("keydown", (e) => {
+    if (!ready()) return;
+    const onButton = e.target.closest && e.target.closest("button, a");
+    if (["ArrowDown", "PageDown", "End"].includes(e.key) || (e.key === " " && !onButton)) { e.preventDefault(); exitQuick(); }
+  });
+
+  // arrivée directe sur #30s (classe posée dans le <head>) : lecture auto, en muet si le navigateur l'exige
+  if (root.classList.contains("show-quick")) { openedAt = performance.now(); play(true); }
+
+  document.querySelectorAll("[data-intro]").forEach((btn) => btn.addEventListener("click", () => {
+    remember();
+    if (btn.dataset.intro === "quick") return openQuick();
+    if (root.classList.contains("show-quick")) return exitQuick();
+    leave("show-intro", ".intro", () => { history.replaceState(null, "", location.pathname); scrollTo(0, 0); });
   }));
 })();
 

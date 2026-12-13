@@ -1386,34 +1386,90 @@ html.show-intro .intro {
 .intro .btn--ghost, .quick .btn--ghost { color: #0b0b0b; background: transparent; }
 .intro .btn--ghost:hover, .quick .btn--ghost:hover { background: #0b0b0b; color: #fff; }
 
-/* version 30 s : une simple liste de course, tout pareil */
+/* version 30 s : la vidéo à gauche, l'essentiel à droite.
+   Fond = blanc mesuré sur la dernière image de la vidéo (#f0f0f3) : le cadre disparaît sur [ SCROLL ]. */
+html.show-quick .quick {
+  --quick-paper: #f0f0f3;
+  background: var(--quick-paper);
+  display: grid;
+  grid-template-columns: auto auto;
+  justify-content: center; align-content: center; justify-items: start; place-items: initial;
+  column-gap: clamp(40px, 5vw, 88px); row-gap: 22px;
+  text-align: left;
+  padding: clamp(72px, 8vh, 110px) var(--gutter) clamp(40px, 6vh, 72px);
+}
+.quick__label { grid-column: 1; font-size: 12px; color: #0b0b0b; }
+.quick__stage { display: contents; }
+.quick__video { grid-column: 1; }
+.quick__list { grid-column: 2; align-self: end; }
+.quick__more { grid-column: 1; }
+.quick__video { position: relative; margin: 0; width: min(calc(100vw - 2 * var(--gutter) - 340px), calc((100vh - 250px) * 16 / 9)); }
+.quick__video video {
+  display: block; width: 100%; aspect-ratio: 16 / 9; height: auto;
+  background: var(--quick-paper); cursor: pointer;
+  outline: 1px solid rgba(11, 11, 11, .22); outline-offset: 0; /* léger cadre : la vidéo reste un objet quand elle passe sur fond blanc */
+  transition: outline-color .8s ease;
+}
+/* sur l'image finale [ SCROLL ] (ou dès qu'on scrolle) le cadre s'efface : la vidéo devient la page */
+.quick.is-ended .quick__video video,
+.quick.is-scrolling .quick__video video { outline-color: rgba(11, 11, 11, 0); }
+.quick__play {
+  position: absolute; left: 50%; top: calc(50% - 18px); transform: translate(-50%, -50%);
+  font-size: 13px; letter-spacing: .04em; color: #fff; background: #0b0b0b;
+  border: 1px solid #0b0b0b; padding: 12px 18px; cursor: pointer;
+  transition: background .2s, color .2s, opacity .3s;
+}
+.quick__play:hover { background: var(--quick-paper); color: #0b0b0b; }
+.quick.is-playing .quick__play, .quick.is-ended .quick__play { opacity: 0; pointer-events: none; }
+.quick__bar {
+  display: flex; align-items: center; gap: 14px; margin-top: 12px;
+  font-size: 11px; color: #0b0b0b; transition: opacity .6s ease;
+}
+.quick__bar button {
+  font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer;
+}
+.quick__bar button:hover { text-decoration: underline; text-underline-offset: 3px; }
+.quick__track { flex: 1; height: 1px; background: rgba(11, 11, 11, .18); position: relative; }
+.quick__fill { position: absolute; inset: 0 auto 0 0; width: 0; background: #0b0b0b; }
+.quick__time { font-variant-numeric: tabular-nums; }
+/* fin de la vidéo : plus de chrome autour, seule l'image [ SCROLL ] reste */
+.quick.is-ended .quick__bar, .quick.is-ended .quick__more { opacity: 0; pointer-events: none; }
+
 .quick__list {
   list-style: none;
-  width: min(640px, 100%);
   font-size: 16px;
   font-weight: 400;
   line-height: 2;
   text-transform: none;
   color: #0b0b0b;
+  padding-bottom: 34px; /* aligné sur le bas de l'image, pas de la barre */
 }
-.quick__list li { padding-left: 2ch; text-indent: -2ch; } /* retour à la ligne aligné sous le texte */
+.quick__list li { padding-left: 2ch; text-indent: -2ch; white-space: nowrap; }
 .quick__list li::before { content: "– "; color: #0b0b0b; }
-.quick__list a, .quick__list button {
-  font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer;
+.quick__list a {
+  color: inherit;
   text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 4px;
 }
 .quick__list a:hover { text-decoration-thickness: 2px; }
-html.show-quick .quick { place-items: center; align-content: center; gap: 40px; grid-auto-flow: row; }
 .quick__more {
   justify-self: start;
-  width: auto;
-  margin-left: max(0px, calc((100% - min(640px, 100%)) / 2));
   font: inherit; font-family: var(--font-mono); font-size: 12px; text-transform: none;
-  color: #fff; background: #0b0b0b; border: 1px solid #0b0b0b;
-  padding: 8px 14px; cursor: pointer; text-align: center;
-  transition: background .2s, color .2s;
+  color: #0b0b0b; background: none; border: 0; padding: 0; cursor: pointer;
+  transition: opacity .6s ease;
 }
-.quick__more:hover { background: var(--paper); color: #0b0b0b; }
+.quick__more:hover { text-decoration: underline; text-underline-offset: 3px; }
+
+/* sortie : la page blanche remonte comme un scroll et dévoile le site */
+.quick.is-scrolling {
+  transform: translateY(-100%);
+  transition: transform .95s cubic-bezier(.7, 0, .2, 1);
+}
+
+@media (max-width: 820px) {
+  html.show-quick .quick { grid-template-columns: 1fr; }
+  .quick__list { grid-column: 1; padding-bottom: 0; }
+  .quick__video { width: 100%; }
+}
 /* galerie toujours dépliée dans la fiche : plus besoin de la barre bouton + flèches */
 .pmodal__mediabar { display: none; }
 .pmodal__media .pmodal__scroll { margin-top: 0; }
@@ -1795,3 +1851,30 @@ html.show-quick .quick { place-items: center; align-content: center; gap: 40px; 
 .ask__a { border-radius: 10px 10px 10px 2px; }
 .ask__q::before, .ask__a::before { content: none; }
 .ask__chip { font: 400 12px/1.2 var(--font-mono); text-transform: uppercase; letter-spacing: .02em; padding: 9px 12px; }
+
+/* ---- passage accueil → version 30 s ----
+   1. la question et les boutons sortent vers le haut (fond inchangé)
+   2. la page vidéo s'installe sur le même blanc, ses éléments entrent l'un après l'autre */
+.intro.is-out .intro__head,
+.intro.is-out .intro__choices {
+  opacity: 0; transform: translateY(-28px);
+  transition: opacity .45s ease, transform .5s cubic-bezier(.7, 0, .2, 1);
+}
+.intro.is-out .intro__choices { transition-delay: .06s; }
+html.show-quick .quick { animation: quickBg .6s ease both; }
+@keyframes quickBg { from { background: var(--paper); } }
+@keyframes quickRise { from { opacity: 0; transform: translateY(18px); } }
+@keyframes quickWipe { from { clip-path: inset(100% 0 0 0); } to { clip-path: inset(-2px); } }
+html.show-quick .quick__label { animation: quickRise .6s cubic-bezier(.2, .8, .2, 1) .05s both; }
+html.show-quick .quick__video video { animation: quickWipe .9s cubic-bezier(.7, 0, .2, 1) .12s both; }
+html.show-quick .quick__list li { animation: quickRise .6s cubic-bezier(.2, .8, .2, 1) both; }
+html.show-quick .quick__list li:nth-child(1) { animation-delay: .55s; }
+html.show-quick .quick__list li:nth-child(2) { animation-delay: .62s; }
+html.show-quick .quick__list li:nth-child(3) { animation-delay: .69s; }
+html.show-quick .quick__list li:nth-child(4) { animation-delay: .76s; }
+html.show-quick .quick__bar,
+html.show-quick .quick__more { animation: quickRise .6s cubic-bezier(.2, .8, .2, 1) .85s both; }
+html.show-quick .quick__play { animation: quickRise .5s ease 1s both; }
+@media (prefers-reduced-motion: reduce) {
+  html.show-quick .quick, html.show-quick .quick * { animation: none !important; }
+}
