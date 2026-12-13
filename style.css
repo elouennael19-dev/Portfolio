@@ -1387,9 +1387,9 @@ html.show-intro .intro {
 .intro .btn--ghost:hover, .quick .btn--ghost:hover { background: #0b0b0b; color: #fff; }
 
 /* version 30 s : la vidéo à gauche, l'essentiel à droite.
-   Fond = blanc mesuré sur la dernière image de la vidéo (#f0f0f3) : le cadre disparaît sur [ SCROLL ]. */
+   Fond = blanc mesuré sur la dernière image de la vidéo (#f1f1f3, mesuré dans Chrome) : le cadre disparaît sur [ SCROLL ]. */
 html.show-quick .quick {
-  --quick-paper: #f0f0f3;
+  --quick-paper: #f1f1f3;
   background: var(--quick-paper);
   display: grid;
   grid-template-columns: auto auto;
@@ -1454,10 +1454,11 @@ html.show-quick .quick {
 .quick__more {
   justify-self: start;
   font: inherit; font-family: var(--font-mono); font-size: 12px; text-transform: none;
-  color: #0b0b0b; background: none; border: 0; padding: 0; cursor: pointer;
-  transition: opacity .6s ease;
+  color: #fff; background: #0b0b0b; border: 1px solid #0b0b0b;
+  padding: 8px 14px; cursor: pointer;
+  transition: background .2s, color .2s, opacity .6s ease;
 }
-.quick__more:hover { text-decoration: underline; text-underline-offset: 3px; }
+.quick__more:hover { background: var(--quick-paper); color: #0b0b0b; }
 
 /* sortie : la page blanche remonte comme un scroll et dévoile le site */
 .quick.is-scrolling {
@@ -1878,3 +1879,15 @@ html.show-quick .quick__play { animation: quickRise .5s ease 1s both; }
 @media (prefers-reduced-motion: reduce) {
   html.show-quick .quick, html.show-quick .quick * { animation: none !important; }
 }
+
+/* fin de vidéo : la phrase d'avant apparaît au-dessus du [ SCROLL ] ↓ incrusté dans l'image
+   (repères en px de la vidéo 1920 : [ SCROLL ] y 832–864) */
+.quick__video { container-type: inline-size; }
+.quick__end {
+  position: absolute; left: 50%; top: calc(740 / 1920 * 100cqw); transform: translateX(-50%);
+  white-space: nowrap; font-family: var(--font-mono); font-size: calc(30 / 1920 * 100cqw); letter-spacing: .02em;
+  color: #0b0b0b; background: none; border: 0; padding: 0; cursor: pointer;
+  opacity: 0; pointer-events: none; transition: opacity .8s ease;
+}
+.quick.is-ended .quick__end { opacity: 1; pointer-events: auto; }
+.quick__end:hover { text-decoration: underline; text-underline-offset: .3em; }

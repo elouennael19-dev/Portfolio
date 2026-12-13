@@ -49,7 +49,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Nanum+Pen+Script&family=Inter:wght@300;400;500;600;700;900&family=Roboto+Mono:wght@400..600&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style.css?v=351">
+  <link rel="stylesheet" href="style.css?v=356">
   <script>
     // Écran d'accueil : seulement à la première visite (ou via #30s)
     (function () {
@@ -83,6 +83,7 @@
       <figure class="quick__video">
         <video id="quick-video" src="assets/video/quick.mp4?v=2" poster="assets/video/quick-poster.jpg?v=2" playsinline preload="auto"></video>
         <button class="quick__play mono" type="button" aria-label="Play the video">[ ▶ PLAY ]</button>
+        <button class="quick__end mono" type="button" data-intro="full" tabindex="-1">[ I changed my mind, I have time ]</button>
         <figcaption class="quick__bar mono">
           <button class="quick__toggle" type="button">[ PAUSE ]</button>
           <span class="quick__track" aria-hidden="true"><span class="quick__fill"></span></span>
@@ -97,7 +98,6 @@
         <li><a href="https://portfolio-diversification-pi.vercel.app" target="_blank" rel="noopener">Portfolio Analysis</a> (live app)</li>
       </ul>
     </div>
-    <button class="quick__more mono" data-intro="full">[ SCROLL ↓ ]</button>
   </section>
 
 
@@ -604,6 +604,6 @@
   <script src="https://cdn.jsdelivr.net/npm/d3@7.9.0/dist/d3.min.js" integrity="sha384-CjloA8y00+1SDAUkjs099PVfnY2KmDC2BZnws9kh8D/lX1s46w6EPhpXdqMfjK6i" crossorigin="anonymous"></script>
   <script src="https://cdn.jsdelivr.net/npm/topojson-client@3.1.0/dist/topojson-client.min.js" integrity="sha384-Ukv1p/xTma6P4/2bY5KzWBw+ydSpXmhCMtyciIQVDJ1RmOxtCYNMF1uXT9T63H67" crossorigin="anonymous"></script>
   <div class="tcursor is-hidden" aria-hidden="true"><span class="tcursor__block"></span><span class="tcursor__cmd mono"></span></div>
-  <script src="script.js?v=171"></script>
+  <script src="script.js?v=173"></script>
 </body>
 </html>

@@ -598,7 +598,7 @@ document.querySelectorAll(".reveal").forEach((el) => observer.observe(el));
   const video = document.getElementById("quick-video");
   const remember = () => { try { localStorage.setItem("intro-seen", "1"); } catch (e) {} };
   const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
-  let openedAt = 0, exiting = false;
+  let exiting = false;
 
   function leave(cls, sel, then) {
     const el = document.querySelector(sel);
@@ -622,7 +622,10 @@ document.querySelectorAll(".reveal").forEach((el) => observer.observe(el));
   ["timeupdate", "loadedmetadata", "volumechange"].forEach((e) => video.addEventListener(e, sync));
   video.addEventListener("play", () => { quick.classList.add("is-playing"); quick.classList.remove("is-ended"); sync(); });
   video.addEventListener("pause", () => { quick.classList.remove("is-playing"); sync(); });
-  video.addEventListener("ended", () => quick.classList.add("is-ended"));
+  video.addEventListener("ended", () => {
+    quick.classList.add("is-ended");
+    quick.querySelector(".quick__end").tabIndex = 0;
+  });
 
   function play(withSound) {
     if (video.ended) video.currentTime = 0;
@@ -656,7 +659,6 @@ document.querySelectorAll(".reveal").forEach((el) => observer.observe(el));
       root.classList.remove("show-intro");
       intro.classList.remove("is-out");
       history.replaceState(null, "", "#30s");
-      openedAt = performance.now();
       setTimeout(() => play(true), reduce ? 0 : 950); // une fois le volet de la vidéo ouvert
     };
     if (reduce) return show();
@@ -683,7 +685,8 @@ document.querySelectorAll(".reveal").forEach((el) => observer.observe(el));
   }
   // sur mobile la page peut défiler (vidéo + liens empilés) : on ne sort qu'une fois en bas
   const atBottom = () => quick.scrollTop + quick.clientHeight >= quick.scrollHeight - 2;
-  const ready = () => root.classList.contains("show-quick") && performance.now() - openedAt > 700;
+  // le scroll ne mène au site qu'une fois la vidéo finie (image [ SCROLL ]) : avant, on ne quitte que par le bouton
+  const ready = () => root.classList.contains("show-quick") && quick.classList.contains("is-ended");
   let wheelSum = 0, wheelTimer;
   addEventListener("wheel", (e) => {
     if (!ready() || !atBottom() || e.deltaY <= 0) return;
@@ -705,7 +708,7 @@ document.querySelectorAll(".reveal").forEach((el) => observer.observe(el));
   });
 
   // arrivée directe sur #30s (classe posée dans le <head>) : lecture auto, en muet si le navigateur l'exige
-  if (root.classList.contains("show-quick")) { openedAt = performance.now(); play(true); }
+  if (root.classList.contains("show-quick")) play(true);
 
   document.querySelectorAll("[data-intro]").forEach((btn) => btn.addEventListener("click", () => {
     remember();
