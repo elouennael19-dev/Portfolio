@@ -4,6 +4,7 @@ import Anthropic from "@anthropic-ai/sdk";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { notionKnowledge } from "../lib/notion.js";
+import { countEvent } from "../lib/store.js";
 
 const PROFILE = readFileSync(join(process.cwd(), "profile.md"), "utf8");
 
@@ -83,6 +84,7 @@ export default async function handler(req, res) {
   if (!messages.length || !alternates || messages[messages.length - 1].role !== "user") {
     return res.status(400).json({ error: "bad request" });
   }
+  countEvent("ask"); // statistiques : une question de plus (sans attendre)
 
   res.setHeader("Content-Type", "text/plain; charset=utf-8");
   res.setHeader("Cache-Control", "no-store");
