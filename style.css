@@ -1186,8 +1186,15 @@ canvas.globe__dots {
   line-height: 1.05;
 }
 /* bouton contact : même bouton plein que « [ explore ] » du hero, en plus grand */
+/* les deux boutons (mail + réservation) côte à côte, centrés dans le blanc restant */
+.end__ctas {
+  margin-block: auto;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 16px;
+}
 .end__cta {
-  margin-block: auto; /* centré dans tout le blanc restant */
   --fg: #0b0b0b;
   --bg: var(--paper);
   padding: 16px 28px;
