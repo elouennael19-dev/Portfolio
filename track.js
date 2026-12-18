@@ -24,7 +24,7 @@
     var a = e.target.closest && e.target.closest("a[href]");
     if (!a) return;
     var href = a.getAttribute("href");
-    var n = /^mailto:/.test(href) ? "email" : /linkedin\.com\/in\//.test(href) ? "linkedin" : /github\.com\//.test(href) ? "github" : "";
+    var n = /^mailto:/.test(href) ? "email" : /calendar\.notion\.com\/meet\//.test(href) ? "call" : /linkedin\.com\/in\//.test(href) ? "linkedin" : /github\.com\//.test(href) ? "github" : "";
     if (n) send({ t: "event", n: n });
   });
 })();

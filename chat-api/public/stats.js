@@ -7,7 +7,7 @@
   var days = 30;
   var last = null;
   var countries = typeof Intl.DisplayNames === "function" ? new Intl.DisplayNames(["fr"], { type: "region" }) : null;
-  var EVENT_NAMES = { ask: "Question à Ask AI", resume: "Clic sur le CV", email: "Clic sur l'email", linkedin: "Clic LinkedIn", github: "Clic GitHub" };
+  var EVENT_NAMES = { ask: "Question à Ask AI", resume: "Clic sur le CV", call: "Clic sur Book a call", email: "Clic sur l'email", linkedin: "Clic LinkedIn", github: "Clic GitHub" };
   var nf = new Intl.NumberFormat("fr-FR");
 
   function show(logged) {
@@ -29,7 +29,7 @@
       referrers: { direct: n * 4, "www.linkedin.com": n * 3, "www.google.com": n * 2, "github.com": 3 },
       countries: { FR: n * 7, BE: 6, CH: 4, US: 3 },
       devices: { desktop: n * 5, mobile: n * 4 },
-      events: { ask: n, resume: Math.round(n / 2), linkedin: 7, email: 3 },
+      events: { ask: n, resume: Math.round(n / 2), linkedin: 7, email: 3, call: 2 },
     };
   }
 
@@ -57,6 +57,7 @@
     $("k-visitors").textContent = nf.format(data.visitors);
     $("k-views").textContent = nf.format(views);
     $("k-ask").textContent = nf.format((data.events || {}).ask || 0);
+    $("k-call").textContent = nf.format((data.events || {}).call || 0);
     $("k-resume").textContent = nf.format(((data.pages || {})["/resume"] || 0));
     chart(data.series);
     list("t-referrers", data.referrers, function (k) { return k === "direct" ? "Direct / inconnu" : k.replace(/^www\./, ""); });

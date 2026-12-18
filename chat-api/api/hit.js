@@ -8,7 +8,7 @@ const ALLOWED_ORIGINS = process.env.VERCEL_ENV === "production"
   ? ["https://elouennael19-dev.github.io"]
   : ["https://elouennael19-dev.github.io", "http://127.0.0.1:8000", "http://localhost:8000"];
 
-const EVENTS = ["resume", "email", "linkedin", "github"];
+const EVENTS = ["resume", "email", "linkedin", "github", "call"];
 const BOT = /bot|crawl|spider|slurp|headless|lighthouse|preview|fetch|curl|python|monitor/i;
 
 // Limite en mémoire de l'instance : 60 envois / 10 min par IP.
