@@ -661,7 +661,8 @@ document.querySelectorAll(".reveal").forEach((el) => observer.observe(el));
       history.replaceState(null, "", "#30s");
       setTimeout(() => play(true), reduce ? 0 : 950); // une fois le volet de la vidéo ouvert
     };
-    if (reduce) return show();
+    // depuis le site (bouton du hero) : pas d'écran d'accueil à faire sortir
+    if (reduce || !root.classList.contains("show-intro")) return show();
     intro.classList.add("is-out");
     setTimeout(show, 480);
   }

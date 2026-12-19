@@ -254,6 +254,7 @@ img { display: block; max-width: 100%; }
   transition: background .2s, color .2s;
 }
 .btn:hover { background: var(--bg); color: var(--fg); }
+button.btn { line-height: inherit; cursor: pointer; } /* même rendu qu'un lien .btn */
 
 .btn--ghost { background: transparent; color: var(--fg); }
 .btn--ghost:hover { background: var(--fg); color: var(--bg); }
@@ -1405,7 +1406,6 @@ html.show-quick .quick {
   text-align: left;
   padding: clamp(72px, 8vh, 110px) var(--gutter) clamp(40px, 6vh, 72px);
 }
-.quick__label { grid-column: 1; font-size: 12px; color: #0b0b0b; }
 .quick__stage { display: contents; }
 .quick__video { grid-column: 1; }
 .quick__list { grid-column: 2; align-self: end; }
@@ -1873,7 +1873,6 @@ html.show-quick .quick { animation: quickBg .6s ease both; }
 @keyframes quickBg { from { background: var(--paper); } }
 @keyframes quickRise { from { opacity: 0; transform: translateY(18px); } }
 @keyframes quickWipe { from { clip-path: inset(100% 0 0 0); } to { clip-path: inset(-2px); } }
-html.show-quick .quick__label { animation: quickRise .6s cubic-bezier(.2, .8, .2, 1) .05s both; }
 html.show-quick .quick__video video { animation: quickWipe .9s cubic-bezier(.7, 0, .2, 1) .12s both; }
 html.show-quick .quick__list li { animation: quickRise .6s cubic-bezier(.2, .8, .2, 1) both; }
 html.show-quick .quick__list li:nth-child(1) { animation-delay: .55s; }
